@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "SCADA Codec – Quick OPC UA & Modbus Decoder"
+  },
+  "extShortName": {
+    "message": "SCADA Codec"
+  },
+  "extDesc": {
+    "message": "Offline OPC UA StatusCode (hex & negative Int32) and Modbus Float32/CRC-16 decoder with right-click lookup on scadacodec.com."
+  },
+  "actionTitle": {
+    "message": "SCADA Codec – OPC UA & Modbus Decoder"
+  },
+  "menuRoot": {
+    "message": "SCADA Codec"
+  },
+  "menuDecodeOpcUa": {
+    "message": "Decode OPC UA StatusCode \"%s\""
+  },
+  "menuDecodeModbus": {
+    "message": "Decode Modbus Frame / Float32 \"%s\""
+  }
+}

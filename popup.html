@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCADA Codec Quick Decoder</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="SCADA Codec" class="brand-icon" width="22" height="22" />
+      <div>
+        <div class="brand-name">SCADA Codec</div>
+        <div id="brand-sub" class="brand-sub">Offline Protocol Quick Decoder</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="lang-toggle" class="lang-btn" type="button" title="Switch Language">中文</button>
+      <span id="badge-offline" class="badge-offline">100% Local</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tab-opcua" class="tab active" role="tab" aria-selected="true" data-tab="opcua">
+      OPC UA StatusCode
+    </button>
+    <button id="tab-modbus" class="tab" role="tab" aria-selected="false" data-tab="modbus">
+      Modbus Float32 / CRC
+    </button>
+  </nav>
+
+  <main class="main">
+    <!-- OPC UA PANEL -->
+    <section id="panel-opcua" class="panel active">
+      <label id="opcua-label" class="field-label" for="opcua-input">Hex, Negative Int32, or Symbolic Name</label>
+      <input
+        id="opcua-input"
+        class="input mono"
+        type="text"
+        value="0x80340000"
+        placeholder="e.g. 0x80340000, -2144075776, Bad_Timeout"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <div class="chips">
+        <button class="chip" data-opcua="0x80340000">0x80340000</button>
+        <button class="chip" data-opcua="-2144075776">-2144075776</button>
+        <button class="chip" data-opcua="0x80130000">0x80130000</button>
+        <button id="chip-overflow" class="chip" data-opcua="0x00000480">Overflow</button>
+      </div>
+      <div id="opcua-result" class="result-card"></div>
+    </section>
+
+    <!-- MODBUS PANEL -->
+    <section id="panel-modbus" class="panel">
+      <label id="modbus-label" class="field-label" for="modbus-input">4-Byte Float Hex or Modbus RTU/TCP Frame</label>
+      <input
+        id="modbus-input"
+        class="input mono"
+        type="text"
+        value="80 00 43 66"
+        placeholder="e.g. 80 00 43 66 or 01 03 00 00 00 02 C4 0B"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <div class="chips">
+        <button id="chip-float" class="chip" data-modbus="80 00 43 66">Float 230.5</button>
+        <button id="chip-crc" class="chip" data-modbus="01 03 00 00 00 02 C4 0B">RTU CRC ✓</button>
+        <button id="chip-exc" class="chip" data-modbus="01 83 0B 00 F7">Exc 0x0B</button>
+        <button id="chip-resp" class="chip" data-modbus="01 03 04 80 00 43 66 62 E9">Resp+Float</button>
+      </div>
+      <div id="modbus-result" class="result-card"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a id="open-full-link" class="cta-btn" href="https://scadacodec.com/tools/opc-ua-status-code-decoder/" target="_blank" rel="noopener">
+      Open Full Visual SVG &amp; Fix Guide on scadacodec.com ↗
+    </a>
+    <div id="footer-tip" class="tip">Tip: Select any hex/error on a webpage → Right-click → <strong>SCADA Codec</strong></div>
+  </footer>
+
+  <script src="data/opcua-codes.js"></script>
+  <script src="lib/decoders.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
