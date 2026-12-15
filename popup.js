@@ -131,13 +131,13 @@
     const prefix = lang === 'zh' ? '/zh' : '';
     if (activeTab === 'opcua') {
       const val = opcuaInput.value.trim();
-      const qs = val ? `?code=${encodeURIComponent(val)}` : '';
-      openFullLink.href = `https://scadacodec.com${prefix}/tools/opc-ua-status-code-decoder/${qs}`;
+      const hash = val ? `#code=${encodeURIComponent(val)}` : '';
+      openFullLink.href = `https://scadacodec.com${prefix}/tools/opc-ua-status-code-decoder/${hash}`;
       openFullLink.textContent = t.ctaOpcUa;
     } else {
       const val = modbusInput.value.trim();
-      const qs = val ? `?hex=${encodeURIComponent(val)}` : '';
-      openFullLink.href = `https://scadacodec.com${prefix}/tools/modbus-frame-decoder/${qs}`;
+      const hash = val ? `#hex=${encodeURIComponent(val)}` : '';
+      openFullLink.href = `https://scadacodec.com${prefix}/tools/modbus-frame-decoder/${hash}`;
       openFullLink.textContent = t.ctaModbus;
     }
   }

@@ -57,14 +57,14 @@ chrome.contextMenus.onClicked.addListener((info) => {
 
   if (info.menuItemId === MENU_OPCUA_ID) {
     const cleaned = raw.replace(/\s+/g, '').slice(0, 64);
-    const url = `https://scadacodec.com${prefix}/tools/opc-ua-status-code-decoder/?code=${encodeURIComponent(cleaned)}`;
+    const url = `https://scadacodec.com${prefix}/tools/opc-ua-status-code-decoder/#code=${encodeURIComponent(cleaned)}`;
     chrome.tabs.create({ url });
     return;
   }
 
   if (info.menuItemId === MENU_MODBUS_ID) {
     const cleaned = raw.replace(/\s+/g, ' ').slice(0, 256);
-    const url = `https://scadacodec.com${prefix}/tools/modbus-frame-decoder/?hex=${encodeURIComponent(cleaned)}`;
+    const url = `https://scadacodec.com${prefix}/tools/modbus-frame-decoder/#hex=${encodeURIComponent(cleaned)}`;
     chrome.tabs.create({ url });
   }
 });

@@ -14,15 +14,15 @@ const OPCUA_STATUS_CODES = [
     "slug": "0x00000000-good"
   },
   {
-    "code": 10944512,
-    "hex": "0x00A70000",
+    "code": 9830400,
+    "hex": "0x00960000",
     "name": "Good_LocalOverride",
     "category": "DataQuality",
     "descEn": "The value has been overridden locally (manual force or operator override).",
     "descZh": "数值已被本地强制覆盖（例如 PLC 强制值或现场手动置数）。",
     "fixEn": "Verify whether manual override is intentional before trusting field readings.",
     "fixZh": "确认该强制状态是否为调试需要，正式投运前解除强制。",
-    "slug": "0x00a70000-good-localoverride"
+    "slug": "0x00960000-good-localoverride"
   },
   {
     "code": 3145728,
@@ -520,15 +520,15 @@ const OPCUA_STATUS_CODES = [
     "slug": "0x803e0000-bad-notfound"
   },
   {
-    "code": 2153054208,
-    "hex": "0x80550000",
+    "code": 2162556928,
+    "hex": "0x80E60000",
     "name": "Bad_SecurityModeInsufficient",
     "category": "Security",
     "descEn": "The channel security mode is insufficient for the requested operation.",
     "descZh": "当前通道安全模式等级不足，服务端拒绝该操作。",
     "fixEn": "Switch client endpoint to Basic256Sha256 with SignAndEncrypt.",
     "fixZh": "将客户端连接策略切换为 Basic256Sha256 + SignAndEncrypt。",
-    "slug": "0x80550000-bad-securitymodeinsufficient"
+    "slug": "0x80e60000-bad-securitymodeinsufficient"
   },
   {
     "code": 2155085824,
@@ -553,26 +553,26 @@ const OPCUA_STATUS_CODES = [
     "slug": "0x80730000-bad-writenotsupported"
   },
   {
-    "code": 2155282432,
-    "hex": "0x80770000",
+    "code": 2153119744,
+    "hex": "0x80560000",
     "name": "Bad_TooManySessions",
     "category": "Session",
     "descEn": "The server has reached its maximum number of concurrent sessions.",
     "descZh": "服务端并发会话数已达上限。",
     "fixEn": "Close sessions cleanly on disconnect and pool reads through a single gateway/collector.",
     "fixZh": "确保断线前释放旧会话，并用单一采集网关汇聚读写，避免多客户端直连 PLC。",
-    "slug": "0x80770000-bad-toomanysessions"
+    "slug": "0x80560000-bad-toomanysessions"
   },
   {
-    "code": 2155347968,
-    "hex": "0x80780000",
+    "code": 2155282432,
+    "hex": "0x80770000",
     "name": "Bad_TooManySubscriptions",
     "category": "Session",
     "descEn": "The server has reached its maximum number of subscriptions.",
     "descZh": "服务端订阅（Subscription）数量已达上限。",
     "fixEn": "Group monitored items with similar scan rates into 1-3 shared Subscriptions per Session.",
     "fixZh": "将相同采样周期的测点合并到 1–3 个共享 Subscription 下，切勿一测点一订阅。",
-    "slug": "0x80780000-bad-toomanysubscriptions"
+    "slug": "0x80770000-bad-toomanysubscriptions"
   },
   {
     "code": 2161836032,
@@ -630,15 +630,15 @@ const OPCUA_STATUS_CODES = [
     "slug": "0x80ae0000-bad-connectionclosed"
   },
   {
-    "code": 2158952448,
-    "hex": "0x80AF0000",
+    "code": 2159476736,
+    "hex": "0x80B70000",
     "name": "Bad_MaxConnectionsReached",
     "category": "Connection",
     "descEn": "The server has reached its maximum number of TCP/SecureChannel connections.",
     "descZh": "服务端 TCP/安全通道连接数已达到上限。",
     "fixEn": "Introduce an OPC UA aggregator/gateway (e.g., Kepware/Ignition) in front of the PLC.",
     "fixZh": "在 PLC 前置一台 OPC UA 汇聚网关，由网关统一采集后再分发给多个上位机。",
-    "slug": "0x80af0000-bad-maxconnectionsreached"
+    "slug": "0x80b70000-bad-maxconnectionsreached"
   }
 ];
 
