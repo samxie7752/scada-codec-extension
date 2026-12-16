@@ -4,6 +4,9 @@
 
 A lightweight, **100% browser-local** Manifest V3 Chrome extension for SCADA, PLC, and Industrial IoT (IIoT) engineers. Decode **OPC UA StatusCodes** (hex & negative Int32 logs) and **Modbus RTU/TCP Float32 / CRC-16** frames completely offline, or right-click selected hex on any webpage to open full visual SVG decoders on **[scadacodec.com](https://scadacodec.com/)**.
 
+> **Install in 1 Click (Free · Chrome / Edge / Brave):**
+> **[SCADA Codec on Chrome Web Store](https://chromewebstore.google.com/detail/dapgebianmlhhjemifmilgoalkjoagdp)**
+
 ---
 
 ## Features

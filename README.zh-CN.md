@@ -4,6 +4,9 @@
 
 专为 SCADA、PLC 与工业物联网（IIoT）工程师打造的 **100% 本地离线** Manifest V3 Chrome 扩展：无需联网即可秒查 **OPC UA 状态码**（含 `.NET`/Java 负 `Int32` 日志）与 **Modbus RTU/TCP Float32 四字节序 / CRC-16**，并支持任意网页划词右键直达 **[scadacodec.com/zh/](https://scadacodec.com/zh/)** 查看动态 SVG 图解。
 
+> **一键安装（免费 · 支持 Chrome / Edge / Brave）：**
+> **[前往 Chrome Web Store 安装 SCADA Codec 扩展](https://chromewebstore.google.com/detail/dapgebianmlhhjemifmilgoalkjoagdp)**
+
 ---
 
 ## 核心功能
