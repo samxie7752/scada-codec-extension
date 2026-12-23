@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "SCADA Codec – OPC UA 状态码与 Modbus 浮点速查解码器"
+    "message": "SCADA Codec – OPC UA、Modbus 与 IEC 104 速查解码器"
   },
   "extShortName": {
     "message": "SCADA Codec"
   },
   "extDesc": {
-    "message": "100% 本地离线解码 OPC UA 十六进制/负 Int32 状态码、Modbus Float32 四字节序与 CRC-16，支持划词右键直达 scadacodec.com。"
+    "message": "100% 本地离线解码 OPC UA、Modbus、IEC 104、4–20 mA 与 RS-485，支持划词右键直达 scadacodec.com。"
   },
   "actionTitle": {
     "message": "SCADA Codec – 工控协议离线解码器"

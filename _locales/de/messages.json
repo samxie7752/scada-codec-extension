@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "SCADA Codec – Schnelldecoder für OPC UA & Modbus"
+    "message": "SCADA Codec – Schnelldecoder für OPC UA, Modbus & IEC 104"
   },
   "extShortName": {
     "message": "SCADA Codec"
   },
   "extDesc": {
-    "message": "Offline-Decoder für OPC UA StatusCodes (Hex & negative Int32), Modbus Float32/CRC-16 sowie IEC 104, 4–20 mA und RS-485-Timing mit Rechtsklick-Lookup auf scadacodec.com."
+    "message": "Offline-Decoder für OPC UA, Modbus, IEC 104, 4–20 mA & RS-485 mit Rechtsklick-Lookup auf scadacodec.com."
   },
   "actionTitle": {
     "message": "SCADA Codec – Protokoll-Schnelldecoder"
