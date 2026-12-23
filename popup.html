@@ -28,6 +28,9 @@
     <button id="tab-modbus" class="tab" role="tab" aria-selected="false" aria-controls="panel-modbus" data-tab="modbus">
       Modbus Float32 / CRC
     </button>
+    <button id="tab-iec104" class="tab" role="tab" aria-selected="false" aria-controls="panel-iec104" data-tab="iec104">
+      IEC 104 / CP56
+    </button>
   </nav>
 
   <main class="main">
@@ -98,6 +101,64 @@
         <button id="copy-modbus" class="copy-btn" type="button">Copy JSON</button>
       </div>
     </section>
+
+    <!-- IEC 104 PANEL -->
+    <section id="panel-iec104" class="panel" role="tabpanel" aria-labelledby="tab-iec104">
+      <div class="sub-toggle" role="tablist">
+        <button id="iec-mode-frame" class="subtab active" type="button" aria-pressed="true" data-iec-mode="frame">APDU Frame</button>
+        <button id="iec-mode-cp56" class="subtab" type="button" aria-pressed="false" data-iec-mode="cp56">CP56Time2a</button>
+      </div>
+
+      <div id="iec-frame-view">
+        <label id="iec-frame-label" class="field-label" for="iec-input">IEC 104 APDU Hex (starts with 0x68)</label>
+        <textarea
+          id="iec-input"
+          class="input mono"
+          rows="2"
+          spellcheck="false"
+          autocomplete="off"
+        >68 04 07 00 00 00</textarea>
+        <div class="chips">
+          <button class="chip" data-iec="68 19 02 00 04 00 24 01 03 00 01 00 01 10 00 00 00 BC 41 00 B8 0B 15 0F 1A 05 1A">Float+TS</button>
+          <button class="chip" data-iec="68 0E 00 00 00 00 64 01 06 00 01 00 00 00 00 14">Interrogation</button>
+          <button class="chip" data-iec="68 04 07 00 00 00">U-Frame</button>
+          <button class="chip" data-iec="68 04 01 00 18 00">S-Frame</button>
+          <button class="chip" data-iec="68 15 06 00 02 00 1E 01 03 00 01 00 01 00 00 01 B8 0B 15 0F 1A 05 1A">SinglePt+TS</button>
+        </div>
+        <div id="iec-result" class="result-card" aria-live="polite"></div>
+        <div class="result-actions">
+          <button id="copy-iec" class="copy-btn" type="button">Copy JSON</button>
+        </div>
+      </div>
+
+      <div id="iec-cp56-view" hidden>
+        <label id="cp56-input-label" class="field-label" for="cp56-input">7-Byte CP56Time2a Hex</label>
+        <input
+          id="cp56-input"
+          class="input mono"
+          type="text"
+          value="B8 0B 15 0F 1A 05 1A"
+          placeholder="e.g. B8 0B 15 0F 1A 05 1A"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <div id="cp56-result" class="result-card" aria-live="polite"></div>
+        <div class="sub-title" id="cp56-encode-title">Encode timestamp → 7-byte hex</div>
+        <div class="mini-grid">
+          <label><span id="cp56-date-label">Date</span><input id="cp56-date" type="date" value="2026-12-23" /></label>
+          <label><span id="cp56-time-label">Time</span><input id="cp56-time" type="time" step="1" value="10:30:45" /></label>
+          <label><span id="cp56-ms-label">Milliseconds</span><input id="cp56-ms" type="number" min="0" max="999" value="250" /></label>
+        </div>
+        <div class="checkbox-row">
+          <label><input id="cp56-iv" type="checkbox" /> <span>IV (Invalid)</span></label>
+          <label><input id="cp56-su" type="checkbox" /> <span>SU (DST)</span></label>
+        </div>
+        <div class="cp-encode-row">
+          <span id="cp56-encoded" class="mono"></span>
+          <button id="copy-cp56" class="copy-btn" type="button">Copy Hex</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -111,6 +172,7 @@
   <script src="lib/site-links.js"></script>
   <script src="lib/selection.js"></script>
   <script src="lib/modbus-decoder.js"></script>
+  <script src="lib/iec104.js"></script>
   <script src="lib/decoders.js"></script>
   <script src="popup.js"></script>
 </body>

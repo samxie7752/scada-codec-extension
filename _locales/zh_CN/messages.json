@@ -19,5 +19,8 @@
   },
   "menuDecodeModbus": {
     "message": "解码 Modbus 报文 / 浮点数"
+  },
+  "menuDecodeIec104": {
+    "message": "解码 IEC 104 报文"
   }
 }

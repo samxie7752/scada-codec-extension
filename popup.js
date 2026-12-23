@@ -3,6 +3,7 @@
 (function () {
   const D = window.ScadaDecoders;
   const L = window.ScadaSiteLinks;
+  const I = window.ScadaIec104;
 
   const UI = {
     en: {
@@ -78,6 +79,34 @@
       copyFailed: 'Copy failed',
       pageTitle: 'SCADA Codec Quick Decoder',
       langTitle: 'Switch Language',
+      tabIec104: 'IEC 104 / CP56',
+      ctaIec104: 'Open Full IEC 104 & CP56Time2a on scadacodec.com ↗',
+      iecFrameLabel: 'IEC 104 APDU Hex (starts with 0x68)',
+      iecFrameInvalid: 'Invalid IEC 104 frame.',
+      iecModeFrame: 'APDU Frame',
+      iecModeCp56: 'CP56Time2a',
+      iecFormatLabel: 'Frame Format',
+      iecApduLen: 'APDU Length',
+      iecUCommand: 'U-Frame Command',
+      iecSendSeq: 'N(S) Send Seq',
+      iecRecvSeq: 'N(R) Recv Seq',
+      iecAsduMeta: 'ASDU Metadata',
+      iecTypeId: 'TypeID',
+      iecDescription: 'Description',
+      iecVsq: 'VSQ (SQ / Count)',
+      iecCot: 'COT',
+      iecOriginator: 'Originator',
+      iecCommonAddr: 'Common Address',
+      iecObjects: 'Information Objects',
+      iecMoreObjects: (n) => `+${n} more objects not shown`,
+      iecNoObjects: 'No information objects decoded.',
+      cp56InputLabel: '7-Byte CP56Time2a Hex',
+      cp56EncodeTitle: 'Encode timestamp → 7-byte hex',
+      cp56Date: 'Date',
+      cp56Time: 'Time',
+      cp56Ms: 'Milliseconds',
+      cp56EncodedCopy: 'Copy Hex',
+      cp56Invalid: 'Enter exactly 7 bytes (14 hex chars).',
     },
     zh: {
       brandSub: '工控协议离线速查解码器',
@@ -152,6 +181,34 @@
       copyFailed: '复制失败',
       pageTitle: 'SCADA Codec 工控协议离线解码器',
       langTitle: '切换语言',
+      tabIec104: 'IEC 104 / 时标',
+      ctaIec104: '前往 scadacodec.com 查看完整 IEC 104 与 CP56Time2a 解析 ↗',
+      iecFrameLabel: 'IEC 104 APDU 报文（以 0x68 开头）',
+      iecFrameInvalid: 'IEC 104 报文无效。',
+      iecModeFrame: 'APDU 报文',
+      iecModeCp56: 'CP56Time2a',
+      iecFormatLabel: '帧格式',
+      iecApduLen: 'APDU 长度',
+      iecUCommand: 'U 帧控制命令',
+      iecSendSeq: '发送序号 N(S)',
+      iecRecvSeq: '接收序号 N(R)',
+      iecAsduMeta: 'ASDU 元数据',
+      iecTypeId: 'TypeID',
+      iecDescription: '类型含义',
+      iecVsq: 'VSQ (SQ / 数量)',
+      iecCot: '传送原因 COT',
+      iecOriginator: '源发地址',
+      iecCommonAddr: '公共地址 CA',
+      iecObjects: '信息体列表',
+      iecMoreObjects: (n) => `其余 ${n} 个信息体未显示`,
+      iecNoObjects: '未解析到信息体。',
+      cp56InputLabel: '7 字节 CP56Time2a Hex',
+      cp56EncodeTitle: '日期时间 → 7 字节 Hex 编码',
+      cp56Date: '日期',
+      cp56Time: '时间',
+      cp56Ms: '毫秒',
+      cp56EncodedCopy: '复制 Hex',
+      cp56Invalid: '请输入正好 7 字节（14 个十六进制字符）。',
     },
   };
 
@@ -172,6 +229,9 @@
   let activeTab = 'opcua';
   let lastOpcuaResult = null;
   let lastModbusResult = null;
+  let lastIecResult = null;
+  let lastCp56Encoded = '';
+  let iecMode = 'frame';
 
   const tabBtns = document.querySelectorAll('.tab');
   const panelOpcUa = document.getElementById('panel-opcua');
@@ -222,6 +282,17 @@
     document.getElementById('modbus-dir-auto').textContent = t.dirAuto;
     document.getElementById('modbus-dir-req').textContent = t.dirReq;
     document.getElementById('modbus-dir-resp').textContent = t.dirResp;
+    document.getElementById('tab-iec104').textContent = t.tabIec104;
+    document.getElementById('iec-mode-frame').textContent = t.iecModeFrame;
+    document.getElementById('iec-mode-cp56').textContent = t.iecModeCp56;
+    document.getElementById('iec-frame-label').textContent = t.iecFrameLabel;
+    document.getElementById('cp56-input-label').textContent = t.cp56InputLabel;
+    document.getElementById('cp56-encode-title').textContent = t.cp56EncodeTitle;
+    document.getElementById('cp56-date-label').textContent = t.cp56Date;
+    document.getElementById('cp56-time-label').textContent = t.cp56Time;
+    document.getElementById('cp56-ms-label').textContent = t.cp56Ms;
+    document.getElementById('copy-iec').textContent = t.copyJson;
+    document.getElementById('copy-cp56').textContent = t.cp56EncodedCopy;
     document.getElementById('footer-tip').innerHTML = t.footerTip;
   }
 
@@ -230,9 +301,16 @@
     if (activeTab === 'opcua') {
       openFullLink.href = L.buildOpcUaToolUrl(lang, opcuaInput.value.trim());
       openFullLink.textContent = t.ctaOpcUa;
-    } else {
+    } else if (activeTab === 'modbus') {
       openFullLink.href = L.buildModbusToolUrl(lang, modbusInput.value.trim());
       openFullLink.textContent = t.ctaModbus;
+    } else if (activeTab === 'iec104') {
+      const iecValue = iecMode === 'frame' ? document.getElementById('iec-input').value.trim() : '';
+      openFullLink.href = L.buildIec104ToolUrl(lang, iecValue);
+      openFullLink.textContent = t.ctaIec104;
+    } else {
+      openFullLink.href = L.SITE_ORIGIN + '/';
+      openFullLink.textContent = t.ctaOpcUa;
     }
   }
 
@@ -460,10 +538,107 @@
     `;
   }
 
+  function renderIecFrame() {
+    const t = UI[lang];
+    const raw = document.getElementById('iec-input').value.trim();
+    const res = I.decodeIec104Frame(raw);
+    const el = document.getElementById('iec-result');
+    if (!res.valid) {
+      lastIecResult = null;
+      el.innerHTML = `<div class="err-msg">${esc(res.error || t.iecFrameInvalid)}</div>`;
+      return;
+    }
+    lastIecResult = res;
+
+    const lines = [];
+    lines.push(`<div class="kv-line"><span class="k">${esc(t.iecFormatLabel)}</span><span class="v mono">${esc(res.format)}-Format</span></div>`);
+    lines.push(`<div class="kv-line"><span class="k">${esc(t.iecApduLen)}</span><span class="v mono">${esc(res.apduLength)} B</span></div>`);
+    if (res.uCommand) lines.push(`<div class="kv-line"><span class="k">${esc(t.iecUCommand)}</span><span class="v mono">${esc(res.uCommand)}</span></div>`);
+    if (res.sendSeq !== undefined) lines.push(`<div class="kv-line"><span class="k">${esc(t.iecSendSeq)}</span><span class="v mono">${esc(res.sendSeq)}</span></div>`);
+    if (res.recvSeq !== undefined) lines.push(`<div class="kv-line"><span class="k">${esc(t.iecRecvSeq)}</span><span class="v mono">${esc(res.recvSeq)}</span></div>`);
+
+    let html = `<div class="row-top"><div class="sym-name mono">${esc(res.format)}-Frame</div><span class="pill ${res.format === 'I' ? 'pill-good' : res.format === 'S' ? 'pill-uncertain' : 'pill-reserved'}">${esc(res.format)}</span></div><div>${lines.join('')}</div>`;
+
+    if (res.asdu) {
+      const a = res.asdu;
+      const desc = lang === 'zh' ? a.typeDescZh : a.typeDescEn;
+      const cotName = lang === 'zh' ? a.cotNameZh : a.cotNameEn;
+      html += `<div class="sub-title">${esc(t.iecAsduMeta)}</div><div>
+        <div class="kv-line"><span class="k">${esc(t.iecTypeId)}</span><span class="v mono">${esc(a.typeId)} · ${esc(a.typeName)}</span></div>
+        <div class="kv-line"><span class="k">${esc(t.iecDescription)}</span><span class="v">${esc(desc)}</span></div>
+        <div class="kv-line"><span class="k">${esc(t.iecVsq)}</span><span class="v mono">SQ=${a.isSequence ? 1 : 0}, Count=${a.objectCount}</span></div>
+        <div class="kv-line"><span class="k">${esc(t.iecCot)}</span><span class="v">${esc(a.cot)} — ${esc(cotName)}${a.cotNegative ? ' · P/N=1 (Neg)' : ''}${a.cotTest ? ' · T=1 (Test)' : ''}</span></div>
+        <div class="kv-line"><span class="k">${esc(t.iecOriginator)}</span><span class="v mono">${esc(a.originatorAddress)}</span></div>
+        <div class="kv-line"><span class="k">${esc(t.iecCommonAddr)}</span><span class="v mono">${esc(a.commonAddress)}</span></div>
+      </div>`;
+      const objs = a.objects || [];
+      html += `<div class="sub-title">${esc(t.iecObjects)} (${objs.length})</div>`;
+      if (!objs.length) {
+        html += `<div class="desc">${esc(t.iecNoObjects)}</div>`;
+      } else {
+        const shown = objs.slice(0, 12);
+        html += `<div class="obj-list">${shown
+          .map(
+            (o) =>
+              `<div class="obj-row"><span class="obj-ioa">IOA ${esc(o.ioa)}</span><span class="obj-value">${esc(o.value)}</span>${
+                o.quality ? `<span>Q:${esc(o.quality)}</span>` : ''
+              }${o.timestamp ? `<span>${esc(o.timestamp)}</span>` : ''}<span class="obj-meta">${esc(o.rawHex)}</span></div>`
+          )
+          .join('')}</div>`;
+        if (objs.length > 12) html += `<div class="tip">${esc(t.iecMoreObjects(objs.length - 12))}</div>`;
+      }
+    }
+    el.innerHTML = html;
+  }
+
+  function renderCp56() {
+    const t = UI[lang];
+    const raw = document.getElementById('cp56-input').value.trim();
+    const cp = I.decodeCp56Time2a(raw);
+    const el = document.getElementById('cp56-result');
+    if (!cp.valid) {
+      el.innerHTML = `<div class="err-msg">${esc(cp.error || t.cp56Invalid)}</div>`;
+    } else {
+      const rows = (cp.segments || [])
+        .map((s) => `<div class="kv-line"><span class="k">${esc(s.label)}</span><span class="v mono">${esc(s.value)}</span></div>`)
+        .join('');
+      el.innerHTML = `<div class="row-top"><div class="sym-name mono">${esc(cp.isoString)}</div><span class="pill ${cp.invalidFlag ? 'pill-bad' : 'pill-good'}">IV=${cp.invalidFlag ? '1' : '0'}</span><span class="pill pill-uncertain">SU=${cp.summerTime ? '1' : '0'}</span></div><div>${rows}</div>`;
+    }
+
+    const dateEl = document.getElementById('cp56-date');
+    const timeEl = document.getElementById('cp56-time');
+    const msEl = document.getElementById('cp56-ms');
+    const [y, m, d] = (dateEl.value || '2026-12-23').split('-').map(Number);
+    const [hh, mm, ss] = (timeEl.value || '10:30:45').split(':').map(Number);
+    const jsDate = new Date(y || 2026, (m || 1) - 1, d || 1);
+    const dow = jsDate.getDay() === 0 ? 7 : jsDate.getDay();
+    const encoded = I.encodeCp56Time2a({
+      year: y || 2026,
+      month: m || 1,
+      day: d || 1,
+      hours: hh || 0,
+      minutes: mm || 0,
+      seconds: ss || 0,
+      milliseconds: Number(msEl.value) || 0,
+      dayOfWeek: dow,
+      invalidFlag: document.getElementById('cp56-iv').checked,
+      summerTime: document.getElementById('cp56-su').checked,
+    });
+    lastCp56Encoded = encoded.hex;
+    document.getElementById('cp56-encoded').textContent = encoded.hex;
+  }
+
+  function renderIec() {
+    updateFooterLink();
+    renderIecFrame();
+    renderCp56();
+  }
+
   function renderAll() {
     applyStaticText();
     renderOpcUa();
     renderModbus();
+    renderIec();
   }
 
   langToggle.addEventListener('click', () => {
@@ -482,8 +657,9 @@
         b.classList.toggle('active', isCurrent);
         b.setAttribute('aria-selected', String(isCurrent));
       });
-      panelOpcUa.classList.toggle('active', activeTab === 'opcua');
-      panelModbus.classList.toggle('active', activeTab === 'modbus');
+      document.querySelectorAll('.panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `panel-${activeTab}`);
+      });
       updateFooterLink();
     });
   });
@@ -499,10 +675,8 @@
     });
   });
 
-  async function copyResult(btn, result) {
-    if (!result) return;
+  async function copyText(btn, text, resetLabel) {
     const t = UI[lang];
-    const text = JSON.stringify(result, null, 2);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -520,8 +694,13 @@
       btn.textContent = t.copyFailed;
     }
     setTimeout(() => {
-      btn.textContent = UI[lang].copyJson;
+      btn.textContent = resetLabel;
     }, 1400);
+  }
+
+  function copyResult(btn, result) {
+    if (!result) return;
+    copyText(btn, JSON.stringify(result, null, 2), UI[lang].copyJson);
   }
 
   document.getElementById('copy-opcua').addEventListener('click', (event) => {
@@ -529,6 +708,13 @@
   });
   document.getElementById('copy-modbus').addEventListener('click', (event) => {
     copyResult(event.currentTarget, lastModbusResult);
+  });
+  document.getElementById('copy-iec').addEventListener('click', (event) => {
+    copyResult(event.currentTarget, lastIecResult);
+  });
+  document.getElementById('copy-cp56').addEventListener('click', (event) => {
+    if (!lastCp56Encoded) return;
+    copyText(event.currentTarget, lastCp56Encoded, UI[lang].cp56EncodedCopy);
   });
 
   document.querySelectorAll('[data-opcua]').forEach((chip) => {
@@ -545,10 +731,35 @@
     });
   });
 
+  document.querySelectorAll('[data-iec]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      document.getElementById('iec-input').value = chip.dataset.iec;
+      renderIec();
+    });
+  });
+
+  document.querySelectorAll('[data-iec-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      iecMode = btn.dataset.iecMode;
+      document.querySelectorAll('[data-iec-mode]').forEach((b) => {
+        const current = b.dataset.iecMode === iecMode;
+        b.classList.toggle('active', current);
+        b.setAttribute('aria-pressed', String(current));
+      });
+      document.getElementById('iec-frame-view').hidden = iecMode !== 'frame';
+      document.getElementById('iec-cp56-view').hidden = iecMode !== 'cp56';
+      renderIec();
+    });
+  });
+
   opcuaInput.addEventListener('input', renderOpcUa);
   modbusInput.addEventListener('input', renderModbus);
   document.getElementById('modbus-mode').addEventListener('change', renderModbus);
   document.getElementById('modbus-dir').addEventListener('change', renderModbus);
+  document.getElementById('iec-input').addEventListener('input', renderIec);
+  ['cp56-input', 'cp56-date', 'cp56-time', 'cp56-ms', 'cp56-iv', 'cp56-su'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', renderCp56);
+  });
 
   renderAll();
 })();

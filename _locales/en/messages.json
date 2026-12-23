@@ -19,5 +19,8 @@
   },
   "menuDecodeModbus": {
     "message": "Decode Modbus Frame / Float32"
+  },
+  "menuDecodeIec104": {
+    "message": "Decode IEC 104 Frame"
   }
 }
