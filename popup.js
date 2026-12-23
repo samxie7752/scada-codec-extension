@@ -2,6 +2,7 @@
 
 (function () {
   const D = window.ScadaDecoders;
+  const L = window.ScadaSiteLinks;
 
   const UI = {
     en: {
@@ -71,6 +72,12 @@
       ctaOpcUa: 'Open Full Visual SVG & Fix Guide on scadacodec.com ↗',
       ctaModbus: 'Open Full Modbus Frame & Code Snippets on scadacodec.com ↗',
       footerTip: 'Tip: Select any hex/error on a webpage → Right-click → <strong>SCADA Codec</strong>',
+      opcuaGuide: 'Read full fix guide →',
+      copyJson: 'Copy JSON',
+      copied: 'Copied!',
+      copyFailed: 'Copy failed',
+      pageTitle: 'SCADA Codec Quick Decoder',
+      langTitle: 'Switch Language',
     },
     zh: {
       brandSub: '工控协议离线速查解码器',
@@ -139,6 +146,12 @@
       ctaOpcUa: '前往 scadacodec.com 查看完整 SVG 位域与修复指南 ↗',
       ctaModbus: '前往 scadacodec.com 查看完整报文分段与代码生成 ↗',
       footerTip: '提示：网页选中任意 Hex/报错码 → 右键 → <strong>SCADA Codec 工控解码</strong>',
+      opcuaGuide: '查看完整排错指南 →',
+      copyJson: '复制 JSON',
+      copied: '已复制',
+      copyFailed: '复制失败',
+      pageTitle: 'SCADA Codec 工控协议离线解码器',
+      langTitle: '切换语言',
     },
   };
 
@@ -157,6 +170,8 @@
 
   let lang = detectInitialLang();
   let activeTab = 'opcua';
+  let lastOpcuaResult = null;
+  let lastModbusResult = null;
 
   const tabBtns = document.querySelectorAll('.tab');
   const panelOpcUa = document.getElementById('panel-opcua');
@@ -179,9 +194,13 @@
   function applyStaticText() {
     const t = UI[lang];
     document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+    document.title = t.pageTitle;
+    langToggle.title = t.langTitle;
     document.getElementById('brand-sub').textContent = t.brandSub;
     document.getElementById('badge-offline').textContent = t.badgeOffline;
     langToggle.textContent = t.langSwitch;
+    document.getElementById('copy-opcua').textContent = t.copyJson;
+    document.getElementById('copy-modbus').textContent = t.copyJson;
     document.getElementById('tab-opcua').textContent = t.tabOpcUa;
     document.getElementById('tab-modbus').textContent = t.tabModbus;
     document.getElementById('opcua-label').textContent = t.opcuaLabel;
@@ -208,16 +227,11 @@
 
   function updateFooterLink() {
     const t = UI[lang];
-    const prefix = lang === 'zh' ? '/zh' : '';
     if (activeTab === 'opcua') {
-      const val = opcuaInput.value.trim();
-      const hash = val ? `#code=${encodeURIComponent(val)}` : '';
-      openFullLink.href = `https://scadacodec.com${prefix}/tools/opc-ua-status-code-decoder/${hash}`;
+      openFullLink.href = L.buildOpcUaToolUrl(lang, opcuaInput.value.trim());
       openFullLink.textContent = t.ctaOpcUa;
     } else {
-      const val = modbusInput.value.trim();
-      const hash = val ? `#hex=${encodeURIComponent(val)}` : '';
-      openFullLink.href = `https://scadacodec.com${prefix}/tools/modbus-frame-decoder/${hash}`;
+      openFullLink.href = L.buildModbusToolUrl(lang, modbusInput.value.trim());
       openFullLink.textContent = t.ctaModbus;
     }
   }
@@ -229,11 +243,13 @@
 
     const parsed = D.parseOpcUaInput(raw);
     if (parsed === null) {
+      lastOpcuaResult = null;
       opcuaResult.innerHTML = `<div class="err-msg">${esc(t.opcuaErr)}</div>`;
       return;
     }
 
     const res = D.decodeOpcUaStatusCode(parsed);
+    lastOpcuaResult = res;
     const pillClass =
       res.severity === 'Good'
         ? 'pill-good'
@@ -254,9 +270,12 @@
     if (res.matched) {
       const desc = lang === 'zh' ? res.matched.descZh : res.matched.descEn;
       const fix = lang === 'zh' ? res.matched.fixZh : res.matched.fixEn;
+      const guide = res.matched.slug
+        ? `<a class="guide-link" href="${esc(L.buildOpcUaGuideUrl(lang, res.matched.slug))}" target="_blank" rel="noopener noreferrer">${esc(t.opcuaGuide)}</a>`
+        : '';
       detailHtml = `<div class="desc">${esc(desc)}</div>${
         fix ? `<div class="fix"><strong>${esc(t.fixPrefix)}</strong> ${esc(fix)}</div>` : ''
-      }`;
+      }${guide}`;
     } else {
       detailHtml = `<div class="desc">${t.unknownOpcUa(esc(res.baseHex))}</div>`;
     }
@@ -371,9 +390,11 @@
 
     const res = D.inspectModbusQuick(raw, modeEl.value, dirEl.value);
     if (!res.valid) {
+      lastModbusResult = null;
       modbusResult.innerHTML = `<div class="err-msg">${esc(t.modbusErr)}</div>`;
       return;
     }
+    lastModbusResult = res;
 
     if (res.kind === 'float32') {
       modbusResult.innerHTML = `
@@ -407,10 +428,9 @@
         res.exceptionCode !== undefined
           ? '0x' + res.exceptionCode.toString(16).toUpperCase().padStart(2, '0')
           : '';
-      const prefix = lang === 'zh' ? '/zh' : '';
       const guide =
         ex && ex.slug
-          ? `<a class="guide-link" href="https://scadacodec.com${prefix}/modbus-exception-code/${encodeURIComponent(ex.slug)}/" target="_blank" rel="noopener">${esc(t.guideLink)}</a>`
+          ? `<a class="guide-link" href="${esc(L.buildModbusExceptionGuideUrl(lang, ex.slug))}" target="_blank" rel="noopener noreferrer">${esc(t.guideLink)}</a>`
           : '';
       sections.push(`
         <div class="desc"><strong>${esc(t.excPrefix)} ${esc(codeHex)} — ${esc(exName || '')}</strong></div>
@@ -466,6 +486,49 @@
       panelModbus.classList.toggle('active', activeTab === 'modbus');
       updateFooterLink();
     });
+  });
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabBtns[(idx + delta + tabBtns.length) % tabBtns.length];
+      next.click();
+      next.focus();
+    });
+  });
+
+  async function copyResult(btn, result) {
+    if (!result) return;
+    const t = UI[lang];
+    const text = JSON.stringify(result, null, 2);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      btn.textContent = t.copied;
+    } catch (_) {
+      btn.textContent = t.copyFailed;
+    }
+    setTimeout(() => {
+      btn.textContent = UI[lang].copyJson;
+    }, 1400);
+  }
+
+  document.getElementById('copy-opcua').addEventListener('click', (event) => {
+    copyResult(event.currentTarget, lastOpcuaResult);
+  });
+  document.getElementById('copy-modbus').addEventListener('click', (event) => {
+    copyResult(event.currentTarget, lastModbusResult);
   });
 
   document.querySelectorAll('[data-opcua]').forEach((chip) => {

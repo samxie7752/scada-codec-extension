@@ -22,17 +22,17 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button id="tab-opcua" class="tab active" role="tab" aria-selected="true" data-tab="opcua">
+    <button id="tab-opcua" class="tab active" role="tab" aria-selected="true" aria-controls="panel-opcua" data-tab="opcua">
       OPC UA StatusCode
     </button>
-    <button id="tab-modbus" class="tab" role="tab" aria-selected="false" data-tab="modbus">
+    <button id="tab-modbus" class="tab" role="tab" aria-selected="false" aria-controls="panel-modbus" data-tab="modbus">
       Modbus Float32 / CRC
     </button>
   </nav>
 
   <main class="main">
     <!-- OPC UA PANEL -->
-    <section id="panel-opcua" class="panel active">
+    <section id="panel-opcua" class="panel active" role="tabpanel" aria-labelledby="tab-opcua">
       <label id="opcua-label" class="field-label" for="opcua-input">Hex, Negative Int32, or Symbolic Name</label>
       <input
         id="opcua-input"
@@ -49,11 +49,14 @@
         <button class="chip" data-opcua="0x80130000">0x80130000</button>
         <button id="chip-overflow" class="chip" data-opcua="0x00000480">Overflow</button>
       </div>
-      <div id="opcua-result" class="result-card"></div>
+      <div id="opcua-result" class="result-card" aria-live="polite"></div>
+      <div class="result-actions">
+        <button id="copy-opcua" class="copy-btn" type="button">Copy JSON</button>
+      </div>
     </section>
 
     <!-- MODBUS PANEL -->
-    <section id="panel-modbus" class="panel">
+    <section id="panel-modbus" class="panel" role="tabpanel" aria-labelledby="tab-modbus">
       <label id="modbus-label" class="field-label" for="modbus-input">4-Byte Float Hex or Modbus RTU/TCP Frame</label>
       <input
         id="modbus-input"
@@ -90,18 +93,23 @@
         <button id="chip-nocrc" class="chip" data-modbus="01 03 00 00 00 02">No CRC</button>
         <button id="chip-clip" class="chip" data-modbus="01 03 04 41 BC 00 00 2F">Clipped</button>
       </div>
-      <div id="modbus-result" class="result-card"></div>
+      <div id="modbus-result" class="result-card" aria-live="polite"></div>
+      <div class="result-actions">
+        <button id="copy-modbus" class="copy-btn" type="button">Copy JSON</button>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <a id="open-full-link" class="cta-btn" href="https://scadacodec.com/tools/opc-ua-status-code-decoder/" target="_blank" rel="noopener">
+    <a id="open-full-link" class="cta-btn" href="https://scadacodec.com/tools/opc-ua-status-code-decoder/" target="_blank" rel="noopener noreferrer">
       Open Full Visual SVG &amp; Fix Guide on scadacodec.com ↗
     </a>
     <div id="footer-tip" class="tip">Tip: Select any hex/error on a webpage → Right-click → <strong>SCADA Codec</strong></div>
   </footer>
 
   <script src="data/opcua-codes.js"></script>
+  <script src="lib/site-links.js"></script>
+  <script src="lib/selection.js"></script>
   <script src="lib/modbus-decoder.js"></script>
   <script src="lib/decoders.js"></script>
   <script src="popup.js"></script>

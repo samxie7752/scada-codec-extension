@@ -15,9 +15,9 @@
     "message": "SCADA Codec"
   },
   "menuDecodeOpcUa": {
-    "message": "Decode OPC UA StatusCode \"%s\""
+    "message": "Decode OPC UA StatusCode"
   },
   "menuDecodeModbus": {
-    "message": "Decode Modbus Frame / Float32 \"%s\""
+    "message": "Decode Modbus Frame / Float32"
   }
 }
