@@ -124,6 +124,8 @@ body {
 
 .main {
   padding: 10px 14px 12px;
+  max-height: 430px;
+  overflow-y: auto;
 }
 
 .panel {
@@ -164,6 +166,37 @@ body {
   gap: 5px;
   margin-top: 7px;
   margin-bottom: 10px;
+}
+
+.select-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.mini-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.select {
+  width: 100%;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 11px;
+  outline: none;
+}
+
+.select:focus {
+  border-color: var(--cyan);
 }
 
 .chip {
@@ -235,6 +268,12 @@ body {
   background: rgba(148, 163, 184, 0.15);
   color: #cbd5e1;
   border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.pill-warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
 .kv-grid {
@@ -324,6 +363,81 @@ body {
 .err-msg {
   color: #fb7185;
   font-size: 12px;
+}
+
+.diag-box {
+  margin-top: 8px;
+  padding: 8px 9px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+}
+
+.diag-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.diag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.diag-text {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.sub-title {
+  margin-top: 9px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.guide-link {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.guide-link:hover {
+  text-decoration: underline;
+}
+
+.coil-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.coil-cell {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 0;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.coil-cell.on {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  font-weight: 700;
 }
 
 .footer {

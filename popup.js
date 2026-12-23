@@ -19,6 +19,41 @@
       chipCrc: 'RTU CRC ✓',
       chipExc: 'Exc 0x0B',
       chipResp: 'Resp+Float',
+      chipNoCrc: 'No CRC',
+      chipClipped: 'Clipped',
+      modeLabel: 'Protocol',
+      modeAuto: 'Auto (RTU/TCP)',
+      modeRtu: 'Force RTU',
+      modeTcp: 'Force TCP',
+      dirLabel: 'Direction',
+      dirAuto: 'Auto',
+      dirReq: 'Request',
+      dirResp: 'Response',
+      crcMissingPill: 'RTU · CRC missing',
+      crcBadPill: (got, exp) => `RTU · CRC ✗ (${got} vs ${exp})`,
+      rtuDiagTitle: 'RTU CRC Failed — Frame Length Diagnostic',
+      rtuDiagShort: (n) => `short by ${n} byte${n === 1 ? '' : 's'}`,
+      rtuDiagExtra: (n) => `${n} extra trailing byte${n === 1 ? '' : 's'}`,
+      rtuDiagOk: 'exact length match',
+      received: 'Received',
+      expected: 'Expected',
+      declaredByteCount: 'Declared Byte Count',
+      rtuDiagShortText:
+        'Frame length does not match the declared/expected length. Check RTU inter-frame timing (t3.5), master-side read truncation, or RS-485 DE/RE direction-switching timing first.',
+      rtuDiagExtraText:
+        'Frame is longer than expected. Check for trailing bytes from a previous/next frame, or a wrong response byte count.',
+      rtuDiagOkText:
+        'Frame length is complete. Check bus noise, missing 120 Ω termination resistors, or fail-safe bias resistors first. If every poll reproduces the exact same bad CRC bytes at the same position, suspect deterministic last-stop-bit / DE/RE (TXE vs TC) truncation rather than random noise.',
+      possibleClipped: (received, expected) =>
+        `Auto Dir treated this ${received}-byte frame as a Request; if it is a slave Response with Byte Count = ${expected - 5} (expects ${expected} bytes), switch Dir → Response to inspect the ${expected - received}-byte tail clip.`,
+      registersTitle: 'Decoded 16-Bit Registers',
+      thReg: 'Reg',
+      thHex: 'Hex',
+      thUint: 'UInt16',
+      thInt: 'Int16',
+      coilsTitle: 'Decoded Coils / Discrete Inputs',
+      coilsMore: (n) => `+${n} more bits not shown`,
+      guideLink: 'Read full troubleshooting guide →',
       opcuaErr: 'Enter a 32-bit hex code (0x80340000), signed Int32 (-2144075776), or symbolic name (Bad_NodeIdUnknown).',
       modbusErr: 'Enter even-length hex bytes (e.g. 80 00 43 66 or 01 03 00 00 00 02 C4 0B).',
       hexLabel: 'Hex (UInt32)',
@@ -52,6 +87,41 @@
       chipCrc: 'RTU CRC ✓',
       chipExc: '异常 0x0B',
       chipResp: '响应+浮点',
+      chipNoCrc: '缺 CRC',
+      chipClipped: '截短响应',
+      modeLabel: '协议模式',
+      modeAuto: '自动 (RTU/TCP)',
+      modeRtu: '强制 RTU',
+      modeTcp: '强制 TCP',
+      dirLabel: '方向',
+      dirAuto: '自动',
+      dirReq: '请求',
+      dirResp: '响应',
+      crcMissingPill: 'RTU · 缺 CRC',
+      crcBadPill: (got, exp) => `RTU · CRC ✗ (${got} vs ${exp})`,
+      rtuDiagTitle: 'RTU CRC 校验失败 — 帧长度诊断',
+      rtuDiagShort: (n) => `少 ${n} 字节`,
+      rtuDiagExtra: (n) => `末尾多出 ${n} 个杂字节`,
+      rtuDiagOk: '长度完全匹配',
+      received: '实收',
+      expected: '预期',
+      declaredByteCount: '声明 Byte Count',
+      rtuDiagShortText:
+        '实收长度与声明/预期长度不符。优先排查 RTU 帧间隔（t3.5）、主站按长截断，或 RS-485 DE/RE 方向切换时序。',
+      rtuDiagExtraText:
+        '帧长度超出预期。检查末尾是否混入上一帧/下一帧残留字节，或响应 Byte Count 是否错误。',
+      rtuDiagOkText:
+        '帧长度完整。优先排查总线干扰、缺失 120 Ω 终端电阻或 fail-safe 偏置电阻。关键提示：若每次轮询都在同一位置复现完全相同的坏 CRC 字节，则仍应怀疑确定性的末位停止位 / DE/RE（TXE vs TC）截断，而非随机噪声。',
+      possibleClipped: (received, expected) =>
+        `Auto Dir 将这条 ${received} 字节帧按请求帧解析；若它实际是从站响应且 Byte Count = ${expected - 5}（完整应为 ${expected} 字节），请切换 Dir → Response 检查末尾是否被截掉 ${expected - received} 字节。`,
+      registersTitle: '解码后的 16 位寄存器',
+      thReg: '寄存器',
+      thHex: 'Hex',
+      thUint: '无符号',
+      thInt: '有符号',
+      coilsTitle: '解码后的线圈 / 离散输入',
+      coilsMore: (n) => `其余 ${n} 位未显示`,
+      guideLink: '查看完整排错指南 →',
       opcuaErr: '请输入 32 位十六进制（0x80340000）、负 Int32（-2144075776）或符号名（Bad_NodeIdUnknown）。',
       modbusErr: '请输入偶数长度十六进制字节（如 80 00 43 66 或 01 03 00 00 00 02 C4 0B）。',
       hexLabel: '十六进制 (UInt32)',
@@ -123,6 +193,16 @@
     document.getElementById('chip-crc').textContent = t.chipCrc;
     document.getElementById('chip-exc').textContent = t.chipExc;
     document.getElementById('chip-resp').textContent = t.chipResp;
+    document.getElementById('chip-nocrc').textContent = t.chipNoCrc;
+    document.getElementById('chip-clip').textContent = t.chipClipped;
+    document.getElementById('modbus-mode-label').textContent = t.modeLabel;
+    document.getElementById('modbus-mode-auto').textContent = t.modeAuto;
+    document.getElementById('modbus-mode-rtu').textContent = t.modeRtu;
+    document.getElementById('modbus-mode-tcp').textContent = t.modeTcp;
+    document.getElementById('modbus-dir-label').textContent = t.dirLabel;
+    document.getElementById('modbus-dir-auto').textContent = t.dirAuto;
+    document.getElementById('modbus-dir-req').textContent = t.dirReq;
+    document.getElementById('modbus-dir-resp').textContent = t.dirResp;
     document.getElementById('footer-tip').innerHTML = t.footerTip;
   }
 
@@ -224,12 +304,72 @@
     `;
   }
 
+  function renderRtuDiagnostic(diag, t) {
+    const diff = diag.expectedLength - diag.receivedLength;
+    const isShort = diag.status === 'short';
+    const isExtra = diag.status === 'extra';
+    const diffLabel = isShort
+      ? t.rtuDiagShort(diff)
+      : isExtra
+      ? t.rtuDiagExtra(Math.abs(diff))
+      : t.rtuDiagOk;
+    const text = isShort ? t.rtuDiagShortText : isExtra ? t.rtuDiagExtraText : t.rtuDiagOkText;
+    return `
+      <div class="diag-box">
+        <div class="diag-title">${esc(t.rtuDiagTitle)} <span class="pill ${isShort || isExtra ? 'pill-bad' : 'pill-warn'}">${esc(diffLabel)}</span></div>
+        <div class="diag-row">
+          <span>${esc(t.received)}: <strong>${esc(diag.receivedLength)}</strong> B</span>
+          <span>${esc(t.expected)}: <strong>${esc(diag.expectedLength)}</strong> B</span>
+          ${diag.declaredByteCount !== undefined ? `<span>${esc(t.declaredByteCount)} = <strong>${esc(diag.declaredByteCount)}</strong></span>` : ''}
+        </div>
+        <div class="diag-text">${esc(text)}</div>
+        ${diag.possibleClippedResponseExpectedLength !== undefined ? `<div class="diag-text">${esc(t.possibleClipped(diag.receivedLength, diag.possibleClippedResponseExpectedLength))}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderRegisters(registers, t) {
+    return `
+      <div class="sub-title">${esc(t.registersTitle)}</div>
+      <table class="table mono">
+        <thead>
+          <tr><th>${esc(t.thReg)}</th><th>${esc(t.thHex)}</th><th>${esc(t.thUint)}</th><th>${esc(t.thInt)}</th></tr>
+        </thead>
+        <tbody>
+          ${registers
+            .map(
+              (r) =>
+                `<tr><td>${esc(r.index)}</td><td>${esc(r.hex)}</td><td>${esc(r.uint16)}</td><td>${esc(r.int16)}</td></tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderCoils(coils, t) {
+    const shown = coils.slice(0, 32);
+    const grid = shown
+      .map(
+        (val, idx) =>
+          `<div class="coil-cell${val ? ' on' : ''}" title="Bit ${idx}">${idx}:${val ? '1' : '0'}</div>`
+      )
+      .join('');
+    return `
+      <div class="sub-title">${esc(t.coilsTitle)}</div>
+      <div class="coil-grid">${grid}</div>
+      ${coils.length > 32 ? `<div class="tip">${esc(t.coilsMore(coils.length - 32))}</div>` : ''}
+    `;
+  }
+
   function renderModbus() {
     const t = UI[lang];
     const raw = modbusInput.value.trim();
+    const modeEl = document.getElementById('modbus-mode');
+    const dirEl = document.getElementById('modbus-dir');
     updateFooterLink();
 
-    const res = D.inspectModbusQuick(raw);
+    const res = D.inspectModbusQuick(raw, modeEl.value, dirEl.value);
     if (!res.valid) {
       modbusResult.innerHTML = `<div class="err-msg">${esc(t.modbusErr)}</div>`;
       return;
@@ -246,35 +386,57 @@
       return;
     }
 
+    const rawFc = res.isException ? 0x80 | res.functionCode : res.functionCode;
+    const fcHex = '0x' + rawFc.toString(16).toUpperCase().padStart(2, '0');
+    const fcName = lang === 'zh' ? res.functionNameZh : res.functionNameEn;
     const crcPill =
       res.protocol === 'TCP'
         ? '<span class="pill pill-good">Modbus TCP</span>'
+        : res.crcMissing
+        ? `<span class="pill pill-warn">${esc(t.crcMissingPill)}</span>`
         : res.crcValid
         ? '<span class="pill pill-good">RTU · CRC ✓</span>'
-        : `<span class="pill pill-bad">RTU · CRC ✗ (${esc(res.crcExpected)})</span>`;
+        : `<span class="pill pill-bad">${esc(t.crcBadPill(res.crcReceivedHex || '—', res.crcExpectedHex || '—'))}</span>`;
 
-    let bodyHtml = '';
-    if (res.isException && res.exception) {
-      const exName = lang === 'zh' ? res.exception.nameZh : res.exception.nameEn;
-      const exFix = lang === 'zh' ? res.exception.fixZh : res.exception.fixEn;
-      bodyHtml = `
-        <div class="desc"><strong>${esc(t.excPrefix)} ${esc(res.exception.hex)} — ${esc(exName)}</strong></div>
-        <div class="fix"><strong>${esc(t.fixPrefix)}</strong> ${esc(exFix)}</div>
-      `;
-    } else if (res.floats) {
-      bodyHtml = renderFloatTable(res.floats);
-    } else if (res.protocol === 'RTU' && !res.crcValid) {
-      bodyHtml = `<div class="desc">${t.appendCrcHint(esc(res.crcIfAppended))}</div>`;
-    } else {
-      bodyHtml = `<div class="desc">${t.validFrameHint(esc(res.protocol), esc(res.byteCount))}</div>`;
+    const sections = [];
+    if (res.isException) {
+      const ex = D.MODBUS_EXCEPTIONS[res.exceptionCode];
+      const exName = lang === 'zh' ? res.exceptionNameZh : res.exceptionNameEn;
+      const exFix = lang === 'zh' ? res.exceptionFixZh : res.exceptionFixEn;
+      const codeHex =
+        res.exceptionCode !== undefined
+          ? '0x' + res.exceptionCode.toString(16).toUpperCase().padStart(2, '0')
+          : '';
+      const prefix = lang === 'zh' ? '/zh' : '';
+      const guide =
+        ex && ex.slug
+          ? `<a class="guide-link" href="https://scadacodec.com${prefix}/modbus-exception-code/${encodeURIComponent(ex.slug)}/" target="_blank" rel="noopener">${esc(t.guideLink)}</a>`
+          : '';
+      sections.push(`
+        <div class="desc"><strong>${esc(t.excPrefix)} ${esc(codeHex)} — ${esc(exName || '')}</strong></div>
+        <div class="fix"><strong>${esc(t.fixPrefix)}</strong> ${esc(exFix || '')}</div>
+        ${guide}
+      `);
+    }
+    if (res.rtuCrcDiagnostic) sections.push(renderRtuDiagnostic(res.rtuCrcDiagnostic, t));
+    if (res.crcMissing && res.crcIfAppended) {
+      sections.push(`<div class="desc">${t.appendCrcHint(esc(res.crcIfAppended))}</div>`);
+    }
+    if (res.registers && res.registers.length) sections.push(renderRegisters(res.registers, t));
+    if (res.coils && res.coils.length) sections.push(renderCoils(res.coils, t));
+    if (res.floats) {
+      sections.push(`<div class="sub-title">${esc(t.floatTitle)}</div>${renderFloatTable(res.floats)}`);
+    }
+    if (!sections.length) {
+      sections.push(`<div class="desc">${t.validFrameHint(esc(res.protocol), esc(res.bytes.length))}</div>`);
     }
 
     modbusResult.innerHTML = `
       <div class="row-top">
-        <div class="sym-name mono">Unit #${esc(res.unitId)} · FC ${esc(res.rawFcHex)}</div>
+        <div class="sym-name mono">Unit #${esc(res.unitId)} · FC ${esc(fcHex)}${fcName ? ` · ${esc(fcName)}` : ''}</div>
         ${crcPill}
       </div>
-      ${bodyHtml}
+      ${sections.join('')}
     `;
   }
 
@@ -322,6 +484,8 @@
 
   opcuaInput.addEventListener('input', renderOpcUa);
   modbusInput.addEventListener('input', renderModbus);
+  document.getElementById('modbus-mode').addEventListener('change', renderModbus);
+  document.getElementById('modbus-dir').addEventListener('change', renderModbus);
 
   renderAll();
 })();

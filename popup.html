@@ -64,11 +64,31 @@
         spellcheck="false"
         autocomplete="off"
       />
+      <div class="select-row">
+        <label class="mini-label" for="modbus-mode">
+          <span id="modbus-mode-label">Protocol</span>
+          <select id="modbus-mode" class="select">
+            <option id="modbus-mode-auto" value="auto">Auto (RTU/TCP)</option>
+            <option id="modbus-mode-rtu" value="rtu">Force RTU</option>
+            <option id="modbus-mode-tcp" value="tcp">Force TCP</option>
+          </select>
+        </label>
+        <label class="mini-label" for="modbus-dir">
+          <span id="modbus-dir-label">Direction</span>
+          <select id="modbus-dir" class="select">
+            <option id="modbus-dir-auto" value="auto">Auto</option>
+            <option id="modbus-dir-req" value="request">Request</option>
+            <option id="modbus-dir-resp" value="response">Response</option>
+          </select>
+        </label>
+      </div>
       <div class="chips">
         <button id="chip-float" class="chip" data-modbus="80 00 43 66">Float 230.5</button>
         <button id="chip-crc" class="chip" data-modbus="01 03 00 00 00 02 C4 0B">RTU CRC ✓</button>
         <button id="chip-exc" class="chip" data-modbus="01 83 0B 00 F7">Exc 0x0B</button>
         <button id="chip-resp" class="chip" data-modbus="01 03 04 80 00 43 66 62 E9">Resp+Float</button>
+        <button id="chip-nocrc" class="chip" data-modbus="01 03 00 00 00 02">No CRC</button>
+        <button id="chip-clip" class="chip" data-modbus="01 03 04 41 BC 00 00 2F">Clipped</button>
       </div>
       <div id="modbus-result" class="result-card"></div>
     </section>
@@ -82,6 +102,7 @@
   </footer>
 
   <script src="data/opcua-codes.js"></script>
+  <script src="lib/modbus-decoder.js"></script>
   <script src="lib/decoders.js"></script>
   <script src="popup.js"></script>
 </body>
