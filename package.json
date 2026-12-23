@@ -1,0 +1,10 @@
+{
+  "name": "scada-codec-extension",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline OPC UA StatusCode and Modbus Float32/CRC-16 Chrome extension companion for scadacodec.com",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check:sync": "node scripts/check-sync.mjs"
+  }
+}

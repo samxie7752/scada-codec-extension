@@ -159,6 +159,8 @@
         ? 'pill-good'
         : res.severity === 'Uncertain'
         ? 'pill-uncertain'
+        : res.severity === 'Reserved'
+        ? 'pill-reserved'
         : 'pill-bad';
 
     const title = res.matched ? res.matched.name : `${res.severity} (SubCode ${res.subCodeHex})`;
