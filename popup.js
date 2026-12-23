@@ -155,7 +155,7 @@
     zh: {
       brandSub: '工控协议离线速查解码器',
       badgeOffline: '100% 本地',
-      langSwitch: 'EN',
+      langSwitch: 'DE',
       tabOpcUa: 'OPC UA 状态码',
       tabModbus: 'Modbus 浮点 / CRC',
       opcuaLabel: '输入十六进制、负 Int32 或符号名',
@@ -296,19 +296,193 @@
       rs485N81Note:
         '8N1 为现场常见的非标简配（10 bits/char）。Modbus over Serial Line V1.02 规定无校验时应配 2 位停止位（8N2，11 bits/char）；请务必与设备实际参数保持一致。',
     },
+    de: {
+      brandSub: 'Offline-Protokoll-Schnelldecoder',
+      badgeOffline: '100 % lokal',
+      langSwitch: 'EN',
+      tabOpcUa: 'OPC UA StatusCode',
+      tabModbus: 'Modbus Float32 / CRC',
+      opcuaLabel: 'Hex, negative Int32 oder symbolischer Name',
+      opcuaPlaceholder: 'z. B. 0x80340000, -2144075776, Bad_Timeout',
+      modbusLabel: '4-Byte-Float-Hex oder Modbus-RTU/TCP-Frame',
+      modbusPlaceholder: 'z. B. 80 00 43 66 oder 01 03 00 00 00 02 C4 0B',
+      chipOverflow: 'Überlauf',
+      chipFloat: 'Float 230,5',
+      chipCrc: 'RTU CRC ✓',
+      chipExc: 'Exc 0x0B',
+      chipResp: 'Resp+Float',
+      chipNoCrc: 'Kein CRC',
+      chipClipped: 'Abgeschnitten',
+      modeLabel: 'Protokoll',
+      modeAuto: 'Auto (RTU/TCP)',
+      modeRtu: 'RTU erzwingen',
+      modeTcp: 'TCP erzwingen',
+      dirLabel: 'Richtung',
+      dirAuto: 'Auto',
+      dirReq: 'Anfrage',
+      dirResp: 'Antwort',
+      crcMissingPill: 'RTU · CRC fehlt',
+      crcBadPill: (got, exp) => `RTU · CRC ✗ (${got} vs. ${exp})`,
+      rtuDiagTitle: 'RTU-CRC fehlgeschlagen – Frame-Längen-Diagnose',
+      rtuDiagShort: (n) => `um ${n} Byte zu kurz`,
+      rtuDiagExtra: (n) => `${n} Byte(s) zu viel am Ende`,
+      rtuDiagOk: 'Länge exakt passend',
+      received: 'Empfangen',
+      expected: 'Erwartet',
+      declaredByteCount: 'Deklarierter Byte Count',
+      rtuDiagShortText:
+        'Die empfangene Länge weicht von der deklarierten/erwarteten Länge ab. Prüfen Sie zuerst das RTU-Frame-Timing (t3.5), Abschneiden durch den Master oder die RS-485-DE/RE-Umschaltzeit.',
+      rtuDiagExtraText:
+        'Frame ist länger als erwartet. Prüfen Sie auf Restbytes der vorherigen/nächsten Framebytes oder einen falschen Antwort-Byte-Count.',
+      rtuDiagOkText:
+        'Die Frame-Länge ist vollständig. Prüfen Sie zuerst Busstörungen, fehlende 120-Ω-Abschlusswiderstände oder Fail-Safe-Bias-Widerstände. Wichtig: Wenn jede Abfrage exakt dieselben defekten CRC-Bytes an derselben Stelle reproduziert, ist eher eine deterministische Abschneidung des letzten Stoppbits / DE/RE (TXE vs. TC) als Zufallsrauschen zu vermuten.',
+      possibleClipped: (received, expected) =>
+        `Auto Dir hat diesen ${received}-Byte-Frame als Anfrage gewertet; falls es eine Slave-Antwort mit Byte Count = ${expected - 5} ist (erwartet ${expected} Bytes), wechseln Sie Dir → Response, um den ${expected - received}-Byte-Schlussabschnitt zu prüfen.`,
+      registersTitle: 'Dekodierte 16-Bit-Register',
+      thReg: 'Reg',
+      thHex: 'Hex',
+      thUint: 'UInt16',
+      thInt: 'Int16',
+      coilsTitle: 'Dekodierte Spulen / diskrete Eingänge',
+      coilsMore: (n) => `+${n} weitere Bits nicht angezeigt`,
+      guideLink: 'Vollständige Fehlerbehebung →',
+      opcuaErr:
+        'Bitte 32-Bit-Hex (0x80340000), vorzeichenbehafteten Int32 (-2144075776) oder symbolischen Namen (Bad_NodeIdUnknown) eingeben.',
+      modbusErr:
+        'Bitte Hex-Bytes mit gerader Länge eingeben (z. B. 80 00 43 66 oder 01 03 00 00 00 02 C4 0B).',
+      hexLabel: 'Hex (UInt32)',
+      signedLabel: 'Signed Int32 (.NET/Java)',
+      fixPrefix: 'Lösung:',
+      unknownOpcUa: (baseHex) =>
+        `Basis-StatusCode <span class="mono">${baseHex}</span>. Klicken Sie unten, um alle 32 Bit auf scadacodec.com visuell zu prüfen.`,
+      floatTitle: 'IEEE 754 Float32 (4 Byte-Reihenfolgen)',
+      fourBytes: '4 Bytes',
+      thOrder: 'Reihenfolge',
+      thFloat: 'Float32',
+      excPrefix: 'Ausnahme',
+      appendCrcHint: (crc) =>
+        `Falls Ihre Eingabe noch kein CRC enthält, hängen Sie CRC-16 in Wire-Reihenfolge an: <strong class="mono">${crc}</strong>.`,
+      validFrameHint: (proto, n) =>
+        `Gültiger ${proto}-Frame (${n} Bytes). Öffnen Sie scadacodec.com unten für die vollständige SVG-Byte-Aufteilung.`,
+      ctaOpcUa: 'Vollständige SVG-Bitfeld- & Fix-Anleitung auf scadacodec.com öffnen ↗',
+      ctaModbus: 'Vollständigen Modbus-Frame & Code-Snippets auf scadacodec.com öffnen ↗',
+      footerTip: 'Tipp: Hex/Fehlercode auf einer Webseite markieren → Rechtsklick → <strong>SCADA Codec</strong>',
+      opcuaGuide: 'Vollständige Fix-Anleitung lesen →',
+      copyJson: 'JSON kopieren',
+      copied: 'Kopiert!',
+      copyFailed: 'Kopieren fehlgeschlagen',
+      pageTitle: 'SCADA Codec – Protokoll-Schnelldecoder',
+      langTitle: 'Sprache wechseln',
+      tabIec104: 'IEC 104 / CP56',
+      ctaIec104: 'Vollständigen IEC 104- & CP56Time2a-Decoder auf scadacodec.com öffnen ↗',
+      iecFrameLabel: 'IEC 104 APDU-Hex (beginnt mit 0x68)',
+      iecFrameInvalid: 'Ungültiger IEC 104-Frame.',
+      iecModeFrame: 'APDU-Frame',
+      iecModeCp56: 'CP56Time2a',
+      iecFormatLabel: 'Frame-Format',
+      iecApduLen: 'APDU-Länge',
+      iecUCommand: 'U-Frame-Befehl',
+      iecSendSeq: 'N(S) Sende-Seq',
+      iecRecvSeq: 'N(R) Empfangs-Seq',
+      iecAsduMeta: 'ASDU-Metadaten',
+      iecTypeId: 'TypeID',
+      iecDescription: 'Beschreibung',
+      iecVsq: 'VSQ (SQ / Anzahl)',
+      iecCot: 'COT',
+      iecOriginator: 'Ursprungsadresse',
+      iecCommonAddr: 'Gemeinschaftsadresse (CA)',
+      iecObjects: 'Informationsobjekte',
+      iecMoreObjects: (n) => `+${n} weitere Objekte nicht angezeigt`,
+      iecNoObjects: 'Keine Informationsobjekte dekodiert.',
+      cp56InputLabel: '7-Byte-CP56Time2a-Hex',
+      cp56EncodeTitle: 'Zeitstempel → 7-Byte-Hex kodieren',
+      cp56Date: 'Datum',
+      cp56Time: 'Zeit',
+      cp56Ms: 'Millisekunden',
+      cp56EncodedCopy: 'Hex kopieren',
+      cp56Invalid: 'Bitte genau 7 Bytes (14 Hex-Zeichen) eingeben.',
+      tabAnalog: '4–20 mA',
+      tabRs485: 'RS-485 Timing',
+      ctaAnalog420: 'Vollständige 4–20 mA-Skalierung & NAMUR NE43 auf scadacodec.com öffnen ↗',
+      ctaRs485: 'Vollständigen RS-485-Timing- & Gateway-Timeout-Rechner auf scadacodec.com öffnen ↗',
+      analogPresetLabel: 'SPS-Rohwert-Preset',
+      analogCustomPreset: 'Benutzerdefinierter Rohbereich',
+      analogRawMin: 'Raw Min',
+      analogRawMax: 'Raw Max',
+      analogEuMin: 'EU Min',
+      analogEuMax: 'EU Max',
+      analogEuUnit: 'Einheit',
+      analogSourceLabel: 'Eingabe aus',
+      analogSourceSignal: 'Schleifensignal',
+      analogSourcePercent: 'Bereichsprozent',
+      analogSourceRaw: 'SPS-Rohwert',
+      analogSourceEu: 'Messwert',
+      analogValueLabel: 'Wert',
+      analogResultTitle: 'Skalierungsergebnis',
+      analogSignal: 'Schleifensignal',
+      analogPercent: 'Bereichsprozent',
+      analogRaw: 'SPS-Rohwert',
+      analogEu: 'Messwert',
+      analogCodeTitle: 'Generierter SPS-/Skalierungscode',
+      copyCode: 'Code kopieren',
+      rs485PresetLabel: 'Praxis-Presets',
+      rs485CustomPreset: 'Benutzerdefiniert',
+      rs485Baud: 'Baudrate',
+      rs485Framing: 'Frame-Format',
+      rs485Req: 'Anfragebytes',
+      rs485Resp: 'Antwortbytes',
+      rs485Turn: 'Slave-Antwortzeit (ms)',
+      rs485Slaves: 'Slaves am Bus',
+      rs485Char: 'Zeichenzeit',
+      rs485T15: 't1.5 max. Zwischenzeichenabstand',
+      rs485T35: 't3.5 min. Frame-Ruhezeit',
+      rs485RoundTrip: 'Einzelner Round-Trip',
+      rs485BusCycle: 'Vollständiger Bus-Scan-Zyklus',
+      rs485MaxPoll: 'Max. Abfragerate (1 Slave)',
+      rs485GatewayTimeout: 'Empfohlenes Gateway-Serien-Timeout',
+      rs485TcpTimeout: 'Empfohlenes TCP-Port-502-Master-Timeout',
+      rs485N81Note:
+        'Hinweis zum nicht-normgerechten Frame-Format: 8N1 ist eine im Feld verbreitete nicht-normgerechte Abkürzung (10 Bit/Zeichen). Modbus over Serial Line V1.02 verlangt bei keiner Parität 2 Stoppbits (8N2, 11 Bit/Zeichen); gleichen Sie die Einstellungen immer mit dem Gerät ab.',
+    },
+  };
+
+  const ANALOG_PRESET_LABELS_DE = {
+    siemens: 'Siemens S7-1200 / S7-1500 (0 – 27648)',
+    rockwell_ma: 'Allen-Bradley / Rockwell 4–20 mA EU (4000 – 20000)',
+    rockwell_16: 'Rockwell / 15-Bit vorzeichenbehaftet (0 – 32767)',
+    adc12: '12-Bit-ADC / Kompakt-SPS (0 – 4095)',
+    adc16: '16-Bit vorzeichenlos (0 – 65535)',
+  };
+
+  const RS485_PRESET_LABELS_DE = {
+    'standard-meter': '9600 8E1 Standardzähler',
+    'legacy-vfd': '9600 8N1 Alt-Frequenzumrichter',
+    'plc-bus': '19200 8E1 SPS-Bus (8 Slaves)',
+    'fast-mcu': '115200 8N1 Schneller MCU',
+  };
+
+  const NAMUR_LABELS_DE = {
+    na: 'NAMUR NE43 gilt für 4–20 mA Stromschleifen',
+    wire_break: 'NAMUR NE43 Fehler (≤ 3,6 mA): Drahtbruch / Spannungsausfall',
+    under_warning: 'Unterbereichswarnung (3,6 – 3,8 mA)',
+    normal: 'Normaler Messbereich (3,8 – 20,5 mA)',
+    over_warning: 'Überbereichswarnung (20,5 – 21,0 mA)',
+    over_fault: 'NAMUR NE43 Fehler (≥ 21,0 mA): Sensorsättigung / Kurzschluss',
   };
 
   function detectInitialLang() {
     try {
       const saved = localStorage.getItem('scada_codec_ext_lang');
-      if (saved === 'en' || saved === 'zh') return saved;
+      if (saved === 'en' || saved === 'zh' || saved === 'de') return saved;
     } catch (_) {}
     const browserLang = (
       (typeof chrome !== 'undefined' && chrome.i18n && chrome.i18n.getUILanguage
         ? chrome.i18n.getUILanguage()
         : navigator.language) || 'en'
     ).toLowerCase();
-    return browserLang.startsWith('zh') ? 'zh' : 'en';
+    if (browserLang.startsWith('zh')) return 'zh';
+    if (browserLang.startsWith('de')) return 'de';
+    return 'en';
   }
 
   let lang = detectInitialLang();
@@ -353,10 +527,11 @@
     const t = UI[lang];
     const sel = document.getElementById('analog-preset');
     const current = sel.value;
+    const label = (p) =>
+      lang === 'zh' ? p.labelZh : lang === 'de' ? ANALOG_PRESET_LABELS_DE[p.id] || p.labelEn : p.labelEn;
     sel.innerHTML =
-      A.PLC_PRESETS.map(
-        (p) => `<option value="${esc(p.id)}">${esc(lang === 'zh' ? p.labelZh : p.labelEn)}</option>`
-      ).join('') + `<option value="custom">${esc(t.analogCustomPreset)}</option>`;
+      A.PLC_PRESETS.map((p) => `<option value="${esc(p.id)}">${esc(label(p))}</option>`).join('') +
+      `<option value="custom">${esc(t.analogCustomPreset)}</option>`;
     if (current && Array.from(sel.options).some((o) => o.value === current)) sel.value = current;
   }
 
@@ -364,16 +539,17 @@
     const t = UI[lang];
     const sel = document.getElementById('rs485-preset');
     const current = sel.value;
+    const label = (p) =>
+      lang === 'zh' ? p.labelZh : lang === 'de' ? RS485_PRESET_LABELS_DE[p.id] || p.labelEn : p.labelEn;
     sel.innerHTML =
-      R.RS485_PRESETS.map(
-        (p) => `<option value="${esc(p.id)}">${esc(lang === 'zh' ? p.labelZh : p.labelEn)}</option>`
-      ).join('') + `<option value="custom">${esc(t.rs485CustomPreset)}</option>`;
+      R.RS485_PRESETS.map((p) => `<option value="${esc(p.id)}">${esc(label(p))}</option>`).join('') +
+      `<option value="custom">${esc(t.rs485CustomPreset)}</option>`;
     if (current && Array.from(sel.options).some((o) => o.value === current)) sel.value = current;
   }
 
   function applyStaticText() {
     const t = UI[lang];
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang === 'de' ? 'de' : 'en';
     document.title = t.pageTitle;
     langToggle.title = t.langTitle;
     document.getElementById('brand-sub').textContent = t.brandSub;
@@ -805,7 +981,12 @@
     else if (source === 'eu') res = A.scaleFromEu(cfg, value);
     else res = A.scaleFromSignal(cfg, value);
 
-    const namurLabel = lang === 'zh' ? res.namurLabelZh : res.namurLabelEn;
+    const namurLabel =
+      lang === 'zh'
+        ? res.namurLabelZh
+        : lang === 'de'
+        ? NAMUR_LABELS_DE[res.namurStatus] || res.namurLabelEn
+        : res.namurLabelEn;
     const pillClass =
       res.namurStatus === 'wire_break' || res.namurStatus === 'over_fault'
         ? 'pill-bad'
@@ -884,7 +1065,7 @@
   }
 
   langToggle.addEventListener('click', () => {
-    lang = lang === 'en' ? 'zh' : 'en';
+    lang = lang === 'en' ? 'zh' : lang === 'zh' ? 'de' : 'en';
     try {
       localStorage.setItem('scada_codec_ext_lang', lang);
     } catch (_) {}
