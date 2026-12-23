@@ -31,6 +31,12 @@
     <button id="tab-iec104" class="tab" role="tab" aria-selected="false" aria-controls="panel-iec104" data-tab="iec104">
       IEC 104 / CP56
     </button>
+    <button id="tab-analog" class="tab" role="tab" aria-selected="false" aria-controls="panel-analog" data-tab="analog">
+      4–20 mA
+    </button>
+    <button id="tab-rs485" class="tab" role="tab" aria-selected="false" aria-controls="panel-rs485" data-tab="rs485">
+      RS-485 Timing
+    </button>
   </nav>
 
   <main class="main">
@@ -159,6 +165,103 @@
         </div>
       </div>
     </section>
+
+    <!-- 4-20mA PANEL -->
+    <section id="panel-analog" class="panel" role="tabpanel" aria-labelledby="tab-analog">
+      <div class="mode-row">
+        <button class="subtab active" type="button" aria-pressed="true" data-analog-mode="4-20mA">4-20mA</button>
+        <button class="subtab" type="button" aria-pressed="false" data-analog-mode="0-20mA">0-20mA</button>
+        <button class="subtab" type="button" aria-pressed="false" data-analog-mode="0-10V">0-10V</button>
+      </div>
+      <div class="calc-grid">
+        <label class="mini-label wide">
+          <span id="analog-preset-label">PLC Raw Count Preset</span>
+          <select id="analog-preset" class="select"></select>
+        </label>
+        <label class="mini-label">
+          <span id="analog-raw-min-label">Raw Min</span>
+          <input id="analog-raw-min" class="calc-input mono" type="number" value="0" />
+        </label>
+        <label class="mini-label">
+          <span id="analog-raw-max-label">Raw Max</span>
+          <input id="analog-raw-max" class="calc-input mono" type="number" value="27648" />
+        </label>
+        <label class="mini-label">
+          <span id="analog-eu-min-label">EU Min</span>
+          <input id="analog-eu-min" class="calc-input mono" type="number" step="any" value="0" />
+        </label>
+        <label class="mini-label">
+          <span id="analog-eu-max-label">EU Max</span>
+          <input id="analog-eu-max" class="calc-input mono" type="number" step="any" value="10" />
+        </label>
+        <label class="mini-label">
+          <span id="analog-eu-unit-label">Unit</span>
+          <input id="analog-eu-unit" class="calc-input mono" type="text" value="bar" />
+        </label>
+        <label class="mini-label">
+          <span id="analog-source-label">Input From</span>
+          <select id="analog-source" class="select">
+            <option id="analog-source-signal" value="signal">Loop Signal</option>
+            <option id="analog-source-percent" value="percent">Span %</option>
+            <option id="analog-source-raw" value="raw">Raw Count</option>
+            <option id="analog-source-eu" value="eu">Engineering</option>
+          </select>
+        </label>
+        <label class="mini-label">
+          <span id="analog-value-label">Value</span>
+          <input id="analog-value" class="calc-input mono" type="number" step="any" value="12" />
+        </label>
+      </div>
+      <div id="analog-result" class="result-card" aria-live="polite"></div>
+      <div class="sub-title" id="analog-code-title">Generated Scaling Code</div>
+      <div class="code-tabs">
+        <button class="code-btn active" type="button" data-code-lang="scl">SCL</button>
+        <button class="code-btn" type="button" data-code-lang="st">IEC ST</button>
+        <button class="code-btn" type="button" data-code-lang="python">Python</button>
+        <button id="copy-analog-code" class="copy-btn" type="button">Copy Code</button>
+      </div>
+      <pre id="analog-code" class="code-block mono"></pre>
+    </section>
+
+    <!-- RS-485 PANEL -->
+    <section id="panel-rs485" class="panel" role="tabpanel" aria-labelledby="tab-rs485">
+      <div class="calc-grid">
+        <label class="mini-label wide">
+          <span id="rs485-preset-label">Field Preset</span>
+          <select id="rs485-preset" class="select"></select>
+        </label>
+        <label class="mini-label">
+          <span id="rs485-baud-label">Baud Rate</span>
+          <input id="rs485-baud" class="calc-input mono" type="number" min="1" value="9600" />
+        </label>
+        <label class="mini-label">
+          <span id="rs485-framing-label">Framing</span>
+          <select id="rs485-framing" class="select">
+            <option value="8E1">8E1</option>
+            <option value="8O1">8O1</option>
+            <option value="8N2">8N2</option>
+            <option value="8N1">8N1</option>
+          </select>
+        </label>
+        <label class="mini-label">
+          <span id="rs485-req-label">Request Bytes</span>
+          <input id="rs485-req" class="calc-input mono" type="number" min="1" value="8" />
+        </label>
+        <label class="mini-label">
+          <span id="rs485-resp-label">Response Bytes</span>
+          <input id="rs485-resp" class="calc-input mono" type="number" min="1" value="9" />
+        </label>
+        <label class="mini-label">
+          <span id="rs485-turn-label">Turnaround (ms)</span>
+          <input id="rs485-turn" class="calc-input mono" type="number" min="0" value="50" />
+        </label>
+        <label class="mini-label">
+          <span id="rs485-slaves-label">Slaves on Bus</span>
+          <input id="rs485-slaves" class="calc-input mono" type="number" min="1" value="1" />
+        </label>
+      </div>
+      <div id="rs485-result" class="result-card" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -173,6 +276,8 @@
   <script src="lib/selection.js"></script>
   <script src="lib/modbus-decoder.js"></script>
   <script src="lib/iec104.js"></script>
+  <script src="lib/analog420.js"></script>
+  <script src="lib/rs485.js"></script>
   <script src="lib/decoders.js"></script>
   <script src="popup.js"></script>
 </body>

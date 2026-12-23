@@ -4,6 +4,8 @@
   const D = window.ScadaDecoders;
   const L = window.ScadaSiteLinks;
   const I = window.ScadaIec104;
+  const A = window.ScadaAnalog420;
+  const R = window.ScadaRs485;
 
   const UI = {
     en: {
@@ -107,6 +109,48 @@
       cp56Ms: 'Milliseconds',
       cp56EncodedCopy: 'Copy Hex',
       cp56Invalid: 'Enter exactly 7 bytes (14 hex chars).',
+      tabAnalog: '4–20 mA',
+      tabRs485: 'RS-485 Timing',
+      ctaAnalog420: 'Open Full 4–20 mA Scaling & NAMUR NE43 on scadacodec.com ↗',
+      ctaRs485: 'Open Full RS-485 Timing & Gateway Timeout Calculator on scadacodec.com ↗',
+      analogPresetLabel: 'PLC Raw Count Preset',
+      analogCustomPreset: 'Custom Raw Range',
+      analogRawMin: 'Raw Min',
+      analogRawMax: 'Raw Max',
+      analogEuMin: 'EU Min',
+      analogEuMax: 'EU Max',
+      analogEuUnit: 'Unit',
+      analogSourceLabel: 'Input From',
+      analogSourceSignal: 'Loop Signal',
+      analogSourcePercent: 'Span %',
+      analogSourceRaw: 'Raw Count',
+      analogSourceEu: 'Engineering',
+      analogValueLabel: 'Value',
+      analogResultTitle: 'Scaling Result',
+      analogSignal: 'Loop Signal',
+      analogPercent: 'Span Percent',
+      analogRaw: 'Raw PLC Count',
+      analogEu: 'Engineering',
+      analogCodeTitle: 'Generated Scaling Code',
+      copyCode: 'Copy Code',
+      rs485PresetLabel: 'Field Preset',
+      rs485CustomPreset: 'Custom',
+      rs485Baud: 'Baud Rate',
+      rs485Framing: 'Framing',
+      rs485Req: 'Request Bytes',
+      rs485Resp: 'Response Bytes',
+      rs485Turn: 'Turnaround (ms)',
+      rs485Slaves: 'Slaves on Bus',
+      rs485Char: 'Char Time',
+      rs485T15: 't1.5 Max Gap',
+      rs485T35: 't3.5 Min Silence',
+      rs485RoundTrip: 'Single Round-Trip',
+      rs485BusCycle: 'Full Bus Scan Cycle',
+      rs485MaxPoll: 'Max Poll Rate',
+      rs485GatewayTimeout: 'Recommended Gateway Serial Timeout',
+      rs485TcpTimeout: 'Recommended TCP Port 502 Master Timeout',
+      rs485N81Note:
+        'Non-standard 8N1 framing: Modbus over Serial Line V1.02 requires 8N2 (11 bits/char) when parity is None, but many field devices default to 8N1 (10 bits/char).',
     },
     zh: {
       brandSub: '工控协议离线速查解码器',
@@ -209,6 +253,48 @@
       cp56Ms: '毫秒',
       cp56EncodedCopy: '复制 Hex',
       cp56Invalid: '请输入正好 7 字节（14 个十六进制字符）。',
+      tabAnalog: '4–20 mA',
+      tabRs485: 'RS-485 时序',
+      ctaAnalog420: '前往 scadacodec.com 查看完整 4–20 mA 换算与 NAMUR NE43 ↗',
+      ctaRs485: '前往 scadacodec.com 查看完整 RS-485 时序与网关超时计算 ↗',
+      analogPresetLabel: 'PLC 模拟量量程预设',
+      analogCustomPreset: '自定义量程',
+      analogRawMin: '原始最小值',
+      analogRawMax: '原始最大值',
+      analogEuMin: '工程量下限',
+      analogEuMax: '工程量上限',
+      analogEuUnit: '单位',
+      analogSourceLabel: '输入来源',
+      analogSourceSignal: '电流/电压信号',
+      analogSourcePercent: '量程百分比',
+      analogSourceRaw: 'PLC 原始码值',
+      analogSourceEu: '工程物理量',
+      analogValueLabel: '数值',
+      analogResultTitle: '换算结果',
+      analogSignal: '现场信号',
+      analogPercent: '量程百分比',
+      analogRaw: 'PLC 原始码值',
+      analogEu: '工程量',
+      analogCodeTitle: '生成 PLC / 后端换算代码',
+      copyCode: '复制代码',
+      rs485PresetLabel: '现场预设',
+      rs485CustomPreset: '自定义',
+      rs485Baud: '波特率',
+      rs485Framing: '帧格式',
+      rs485Req: '请求字节',
+      rs485Resp: '响应字节',
+      rs485Turn: '从站应答 (ms)',
+      rs485Slaves: '总线从站数',
+      rs485Char: '单字符时间',
+      rs485T15: 't1.5 最大字符间隔',
+      rs485T35: 't3.5 最小帧间静默',
+      rs485RoundTrip: '单次往返耗时',
+      rs485BusCycle: '整总线扫描周期',
+      rs485MaxPoll: '单从站最大轮询频率',
+      rs485GatewayTimeout: '推荐网关串口超时',
+      rs485TcpTimeout: '推荐 TCP Port 502 主站超时',
+      rs485N81Note:
+        '8N1 为现场常见的非标简配（10 bits/char）。Modbus over Serial Line V1.02 规定无校验时应配 2 位停止位（8N2，11 bits/char）；请务必与设备实际参数保持一致。',
     },
   };
 
@@ -232,6 +318,7 @@
   let lastIecResult = null;
   let lastCp56Encoded = '';
   let iecMode = 'frame';
+  let analogCodeLang = 'scl';
 
   const tabBtns = document.querySelectorAll('.tab');
   const panelOpcUa = document.getElementById('panel-opcua');
@@ -249,6 +336,39 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function numOr(id, fallback) {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === '') return fallback;
+    const value = Number(el.value);
+    return Number.isFinite(value) ? value : fallback;
+  }
+
+  function fmt(value, digits) {
+    return Number.isFinite(value) ? value.toFixed(digits) : '—';
+  }
+
+  function populateAnalogPresets() {
+    const t = UI[lang];
+    const sel = document.getElementById('analog-preset');
+    const current = sel.value;
+    sel.innerHTML =
+      A.PLC_PRESETS.map(
+        (p) => `<option value="${esc(p.id)}">${esc(lang === 'zh' ? p.labelZh : p.labelEn)}</option>`
+      ).join('') + `<option value="custom">${esc(t.analogCustomPreset)}</option>`;
+    if (current && Array.from(sel.options).some((o) => o.value === current)) sel.value = current;
+  }
+
+  function populateRs485Presets() {
+    const t = UI[lang];
+    const sel = document.getElementById('rs485-preset');
+    const current = sel.value;
+    sel.innerHTML =
+      R.RS485_PRESETS.map(
+        (p) => `<option value="${esc(p.id)}">${esc(lang === 'zh' ? p.labelZh : p.labelEn)}</option>`
+      ).join('') + `<option value="custom">${esc(t.rs485CustomPreset)}</option>`;
+    if (current && Array.from(sel.options).some((o) => o.value === current)) sel.value = current;
   }
 
   function applyStaticText() {
@@ -293,6 +413,31 @@
     document.getElementById('cp56-ms-label').textContent = t.cp56Ms;
     document.getElementById('copy-iec').textContent = t.copyJson;
     document.getElementById('copy-cp56').textContent = t.cp56EncodedCopy;
+    document.getElementById('tab-analog').textContent = t.tabAnalog;
+    document.getElementById('tab-rs485').textContent = t.tabRs485;
+    document.getElementById('analog-preset-label').textContent = t.analogPresetLabel;
+    document.getElementById('analog-raw-min-label').textContent = t.analogRawMin;
+    document.getElementById('analog-raw-max-label').textContent = t.analogRawMax;
+    document.getElementById('analog-eu-min-label').textContent = t.analogEuMin;
+    document.getElementById('analog-eu-max-label').textContent = t.analogEuMax;
+    document.getElementById('analog-eu-unit-label').textContent = t.analogEuUnit;
+    document.getElementById('analog-source-label').textContent = t.analogSourceLabel;
+    document.getElementById('analog-source-signal').textContent = t.analogSourceSignal;
+    document.getElementById('analog-source-percent').textContent = t.analogSourcePercent;
+    document.getElementById('analog-source-raw').textContent = t.analogSourceRaw;
+    document.getElementById('analog-source-eu').textContent = t.analogSourceEu;
+    document.getElementById('analog-value-label').textContent = t.analogValueLabel;
+    document.getElementById('analog-code-title').textContent = t.analogCodeTitle;
+    document.getElementById('copy-analog-code').textContent = t.copyCode;
+    document.getElementById('rs485-preset-label').textContent = t.rs485PresetLabel;
+    document.getElementById('rs485-baud-label').textContent = t.rs485Baud;
+    document.getElementById('rs485-framing-label').textContent = t.rs485Framing;
+    document.getElementById('rs485-req-label').textContent = t.rs485Req;
+    document.getElementById('rs485-resp-label').textContent = t.rs485Resp;
+    document.getElementById('rs485-turn-label').textContent = t.rs485Turn;
+    document.getElementById('rs485-slaves-label').textContent = t.rs485Slaves;
+    populateAnalogPresets();
+    populateRs485Presets();
     document.getElementById('footer-tip').innerHTML = t.footerTip;
   }
 
@@ -308,6 +453,12 @@
       const iecValue = iecMode === 'frame' ? document.getElementById('iec-input').value.trim() : '';
       openFullLink.href = L.buildIec104ToolUrl(lang, iecValue);
       openFullLink.textContent = t.ctaIec104;
+    } else if (activeTab === 'analog') {
+      openFullLink.href = L.buildAnalog420ToolUrl(lang);
+      openFullLink.textContent = t.ctaAnalog420;
+    } else if (activeTab === 'rs485') {
+      openFullLink.href = L.buildRs485ToolUrl(lang);
+      openFullLink.textContent = t.ctaRs485;
     } else {
       openFullLink.href = L.SITE_ORIGIN + '/';
       openFullLink.textContent = t.ctaOpcUa;
@@ -634,11 +785,102 @@
     renderCp56();
   }
 
+  function renderAnalog() {
+    const t = UI[lang];
+    const activeMode = document.querySelector('[data-analog-mode].active');
+    const mode = activeMode ? activeMode.dataset.analogMode : '4-20mA';
+    const cfg = {
+      mode,
+      rawMin: numOr('analog-raw-min', 0),
+      rawMax: numOr('analog-raw-max', 27648),
+      euMin: numOr('analog-eu-min', 0),
+      euMax: numOr('analog-eu-max', 10),
+      euUnit: document.getElementById('analog-eu-unit').value || '',
+    };
+    const source = document.getElementById('analog-source').value;
+    const value = numOr('analog-value', 0);
+    let res;
+    if (source === 'percent') res = A.scaleFromPercent(cfg, value);
+    else if (source === 'raw') res = A.scaleFromRaw(cfg, value);
+    else if (source === 'eu') res = A.scaleFromEu(cfg, value);
+    else res = A.scaleFromSignal(cfg, value);
+
+    const namurLabel = lang === 'zh' ? res.namurLabelZh : res.namurLabelEn;
+    const pillClass =
+      res.namurStatus === 'wire_break' || res.namurStatus === 'over_fault'
+        ? 'pill-bad'
+        : res.namurStatus === 'under_warning' || res.namurStatus === 'over_warning'
+        ? 'pill-uncertain'
+        : res.namurStatus === 'normal'
+        ? 'pill-good'
+        : 'pill-reserved';
+    document.getElementById('analog-result').innerHTML = `
+      <div class="row-top">
+        <div class="sym-name">${esc(t.analogResultTitle)}</div>
+        <span class="pill ${pillClass}">${esc(namurLabel)}</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv"><div class="kv-k">${esc(t.analogSignal)}</div><div class="kv-v mono">${esc(fmt(res.signal, 3))} ${esc(res.signalUnit)}</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.analogPercent)}</div><div class="kv-v mono">${esc(fmt(res.percent, 2))} %</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.analogRaw)}</div><div class="kv-v mono">${esc(Math.round(res.rawCount))}</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.analogEu)} (${esc(cfg.euUnit)})</div><div class="kv-v mono">${esc(fmt(res.engineeringValue, 3))}</div></div>
+      </div>
+      <div class="desc">${esc(namurLabel)}</div>
+    `;
+    document.getElementById('analog-code').textContent = A.generateScalingCode(analogCodeLang, cfg);
+    const match = A.PLC_PRESETS.find((p) => p.rawMin === cfg.rawMin && p.rawMax === cfg.rawMax);
+    document.getElementById('analog-preset').value = match ? match.id : 'custom';
+  }
+
+  function renderRs485() {
+    const t = UI[lang];
+    const baudRate = numOr('rs485-baud', 9600);
+    const framing = document.getElementById('rs485-framing').value;
+    const requestBytes = numOr('rs485-req', 8);
+    const responseBytes = numOr('rs485-resp', 9);
+    const slaveTurnaroundMs = numOr('rs485-turn', 50);
+    const slaveCount = numOr('rs485-slaves', 1);
+    const res = R.calcRs485Timing({
+      baudRate,
+      framing,
+      requestBytes,
+      responseBytes,
+      slaveTurnaroundMs,
+      slaveCount,
+    });
+    const note = framing === '8N1' ? t.rs485N81Note : '';
+    document.getElementById('rs485-result').innerHTML = `
+      <div class="kv-grid">
+        <div class="kv"><div class="kv-k">${esc(t.rs485Char)}</div><div class="kv-v mono">${esc(fmt(res.charTimeMs, 3))} ms</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.rs485T15)}</div><div class="kv-v mono">${esc(fmt(res.t15Ms, 2))} ms</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.rs485T35)}</div><div class="kv-v mono">${esc(fmt(res.t35Ms, 2))} ms</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.rs485RoundTrip)}</div><div class="kv-v mono">${esc(fmt(res.roundTripMs, 2))} ms</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.rs485BusCycle)}</div><div class="kv-v mono">${esc(fmt(res.fullBusCycleMs, 1))} ms</div></div>
+        <div class="kv"><div class="kv-k">${esc(t.rs485MaxPoll)}</div><div class="kv-v mono">${esc(fmt(res.maxPollRateHz, 2))} Hz</div></div>
+      </div>
+      <div class="fix"><strong>${esc(t.rs485GatewayTimeout)}</strong> ${esc(res.recommendedGatewaySerialTimeoutMs)} ms</div>
+      <div class="fix"><strong>${esc(t.rs485TcpTimeout)}</strong> ${esc(res.recommendedTcpMasterTimeoutMs)} ms</div>
+      ${note ? `<div class="desc">${esc(note)}</div>` : ''}
+    `;
+    const match = R.RS485_PRESETS.find(
+      (p) =>
+        p.baudRate === baudRate &&
+        p.framing === framing &&
+        p.requestBytes === requestBytes &&
+        p.responseBytes === responseBytes &&
+        p.slaveTurnaroundMs === slaveTurnaroundMs &&
+        p.slaveCount === slaveCount
+    );
+    document.getElementById('rs485-preset').value = match ? match.id : 'custom';
+  }
+
   function renderAll() {
     applyStaticText();
     renderOpcUa();
     renderModbus();
     renderIec();
+    renderAnalog();
+    renderRs485();
   }
 
   langToggle.addEventListener('click', () => {
@@ -750,6 +992,70 @@
       document.getElementById('iec-cp56-view').hidden = iecMode !== 'cp56';
       renderIec();
     });
+  });
+
+  document.querySelectorAll('[data-analog-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-analog-mode]').forEach((b) => {
+        const current = b.dataset.analogMode === btn.dataset.analogMode;
+        b.classList.toggle('active', current);
+        b.setAttribute('aria-pressed', String(current));
+      });
+      document.getElementById('analog-source').value = 'signal';
+      document.getElementById('analog-value').value = btn.dataset.analogMode === '0-10V' ? '5' : '12';
+      renderAnalog();
+    });
+  });
+
+  document.getElementById('analog-preset').addEventListener('change', (event) => {
+    const preset = A.PLC_PRESETS.find((p) => p.id === event.target.value);
+    if (!preset) return;
+    document.getElementById('analog-raw-min').value = String(preset.rawMin);
+    document.getElementById('analog-raw-max').value = String(preset.rawMax);
+    renderAnalog();
+  });
+
+  document.getElementById('analog-source').addEventListener('change', (event) => {
+    const defaults = { signal: '12', percent: '50', raw: '13824', eu: '5' };
+    document.getElementById('analog-value').value = defaults[event.target.value] || '12';
+    renderAnalog();
+  });
+
+  ['analog-raw-min', 'analog-raw-max', 'analog-eu-min', 'analog-eu-max', 'analog-eu-unit', 'analog-value'].forEach(
+    (id) => {
+      document.getElementById(id).addEventListener('input', renderAnalog);
+    }
+  );
+
+  document.querySelectorAll('[data-code-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      analogCodeLang = btn.dataset.codeLang;
+      document.querySelectorAll('[data-code-lang]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.codeLang === analogCodeLang);
+      });
+      renderAnalog();
+    });
+  });
+
+  document.getElementById('copy-analog-code').addEventListener('click', (event) => {
+    copyText(event.currentTarget, document.getElementById('analog-code').textContent, UI[lang].copyCode);
+  });
+
+  document.getElementById('rs485-preset').addEventListener('change', (event) => {
+    const preset = R.RS485_PRESETS.find((p) => p.id === event.target.value);
+    if (!preset) return;
+    document.getElementById('rs485-baud').value = String(preset.baudRate);
+    document.getElementById('rs485-framing').value = preset.framing;
+    document.getElementById('rs485-req').value = String(preset.requestBytes);
+    document.getElementById('rs485-resp').value = String(preset.responseBytes);
+    document.getElementById('rs485-turn').value = String(preset.slaveTurnaroundMs);
+    document.getElementById('rs485-slaves').value = String(preset.slaveCount);
+    renderRs485();
+  });
+
+  ['rs485-baud', 'rs485-framing', 'rs485-req', 'rs485-resp', 'rs485-turn', 'rs485-slaves'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', renderRs485);
+    document.getElementById(id).addEventListener('change', renderRs485);
   });
 
   opcuaInput.addEventListener('input', renderOpcUa);
